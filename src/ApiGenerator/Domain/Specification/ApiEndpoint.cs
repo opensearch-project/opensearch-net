@@ -195,6 +195,7 @@ namespace ApiGenerator.Domain.Specification
                     Generator.ApiGenerator.Warnings.Add($"API '{Name}' has no documentation");
 
                 var httpMethod = PreferredHttpMethod;
+                var seenSignatures = new HashSet<string>();
                 foreach (var path in Url.AllPaths)
                 {
                     var methodName = CsharpNames.PerPathMethodName(path.Path);
@@ -218,6 +219,10 @@ namespace ApiGenerator.Domain.Specification
                         );
                         mapsApiArgumentHints.Add("body");
                     }
+
+                    // Paths whose parts differ only by name share one C# signature and would not compile.
+                    if (!seenSignatures.Add(methodName + "(" + string.Join(",", parts.Select(p => p.LowLevelTypeName)) + ")"))
+                        continue;
 
                     var args = parts
                         .Select(p => p.Argument)
