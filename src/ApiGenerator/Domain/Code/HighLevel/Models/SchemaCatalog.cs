@@ -9,6 +9,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NJsonSchema;
 using NSwag;
 
@@ -22,6 +23,8 @@ public sealed class SchemaCatalog
 {
     private readonly IReadOnlyDictionary<string, JsonSchema> _schemasById;
     private readonly Dictionary<JsonSchema, string> _idsBySchema =
+        new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<JsonSchema, List<string>> _allIdsBySchema =
         new(ReferenceEqualityComparer.Instance);
 
     public SchemaCatalog(OpenApiDocument document)
@@ -51,8 +54,26 @@ public sealed class SchemaCatalog
     public bool TryGetSchema(string id, out JsonSchema schema) =>
         _schemasById.TryGetValue(id, out schema!);
 
-    private void Register(JsonSchema schema, string id) =>
+    /// <summary>Gets every component ID that resolves to the same schema instance, canonical ID first.</summary>
+    public IEnumerable<string> GetAllIds(JsonSchema schema)
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+
+        if (!TryGetId(schema, out var canonical))
+            return [];
+
+        var actual = _idsBySchema.ContainsKey(schema) ? schema : schema.ActualSchema;
+        return _allIdsBySchema.TryGetValue(actual, out var ids) ? ids.OrderBy(id => id != canonical) : [canonical];
+    }
+
+    private void Register(JsonSchema schema, string id)
+    {
         // NSwag may reuse one ActualSchema instance for multiple component aliases. Preserve the
         // previous reverse-map behavior: the later component in document order is canonical.
         _idsBySchema[schema] = id;
+        if (!_allIdsBySchema.TryGetValue(schema, out var ids))
+            _allIdsBySchema[schema] = ids = [];
+        if (!ids.Contains(id))
+            ids.Add(id);
+    }
 }

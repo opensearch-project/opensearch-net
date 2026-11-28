@@ -54,9 +54,8 @@ public sealed class ModelTypeResolver
             _schemas.TryGetId(schema, out var enumRefId);
             if (enumRefId != null)
             {
-                var mappedEnum = _registry.MappedCsharpType(enumRefId);
-                if (mappedEnum != null)
-                    return Mapped(enumRefId, mappedEnum);
+                if (TryMapped(schema, enumRefId, out var mappedEnum))
+                    return mappedEnum;
                 return new EnumType(CsharpTypeName(enumRefId), true);
             }
         }
@@ -68,9 +67,8 @@ public sealed class ModelTypeResolver
             if ((TryGetReferenceId(schema, out var strRefId) || _schemas.TryGetId(schema, out strRefId))
                 && strRefId != null)
             {
-                var mappedStr = _registry.MappedCsharpType(strRefId);
-                if (mappedStr != null)
-                    return Mapped(strRefId, mappedStr);
+                if (TryMapped(schema, strRefId, out var mappedStr))
+                    return mappedStr;
             }
             return new StringType();
         }
@@ -86,9 +84,8 @@ public sealed class ModelTypeResolver
             var item = s.Item.ActualSchema;
             if (TryGetObjectSchemaId(s.Item, out var refId))
             {
-                var mapped = _registry.MappedCsharpType(refId);
-                if (mapped != null)
-                    return new ListType(Mapped(refId, mapped), false);
+                if (TryMapped(s.Item, refId, out var mapped))
+                    return new ListType(mapped, false);
                 return new ListType(new ObjectRefType(CsharpTypeName(refId), false), false);
             }
             return new ListType(ResolveTypeRef(item), false);
@@ -99,9 +96,8 @@ public sealed class ModelTypeResolver
             _schemas.TryGetId(schema, out var objRefId);
             if (objRefId != null)
             {
-                var mappedObj = _registry.MappedCsharpType(objRefId);
-                if (mappedObj != null)
-                    return Mapped(objRefId, mappedObj);
+                if (TryMapped(schema, objRefId, out var mappedObj))
+                    return mappedObj;
                 return new ObjectRefType(CsharpTypeName(objRefId), false);
             }
         }
@@ -121,9 +117,8 @@ public sealed class ModelTypeResolver
         {
             if (refSchemaId != null)
             {
-                var mapped = _registry.MappedCsharpType(refSchemaId);
-                if (mapped != null)
-                    return Mapped(refSchemaId, mapped);
+                if (TryMapped(schema, refSchemaId, out var mapped))
+                    return mapped;
                 // Only emit ObjectRefType for schemas with actual properties (true object types).
                 // Schemas that are just unions/aliases (oneOf, $ref to primitives) without properties
                 // should fall through to FallbackType to avoid generating non-existent interfaces.
@@ -135,8 +130,23 @@ public sealed class ModelTypeResolver
         return new FallbackType();
     }
 
-    private MappedType Mapped(string schemaId, string csharpType) =>
-        new(csharpType, false, _registry.MappedJsonFormatter(schemaId));
+    // NSwag shares one instance between a component and its $ref aliases, so a mapping declared
+    // on any of those IDs applies to references that resolve to a different alias.
+    private bool TryMapped(JsonSchema schema, string schemaId, out MappedType mapped)
+    {
+        foreach (var id in _schemas.GetAllIds(schema).Prepend(schemaId))
+        {
+            var csharpType = _registry.MappedCsharpType(id);
+            if (csharpType == null)
+                continue;
+
+            mapped = new MappedType(csharpType, false, _registry.MappedJsonFormatter(id));
+            return true;
+        }
+
+        mapped = null!;
+        return false;
+    }
 
     private bool TryGetObjectSchemaId(JsonSchema schema, out string schemaId)
     {

@@ -99,6 +99,37 @@ public class SchemaCatalogTests
         Assert.Equal(id, actualId);
     }
 
+    [Fact]
+    public async Task ResolverAppliesMappingDeclaredOnTheTargetOfAnAlias()
+    {
+        var document = await OpenApiDocument.FromJsonAsync("""
+            {
+              "openapi": "3.0.1",
+              "info": { "title": "Alias tests", "version": "1.0.0" },
+              "paths": {},
+              "components": {
+                "schemas": {
+                  "test._common___Target": {
+                    "type": "object",
+                    "properties": { "name": { "type": "string" } }
+                  },
+                  "test._common___Alias": { "$ref": "#/components/schemas/test._common___Target" },
+                  "test._common___Holder": {
+                    "type": "object",
+                    "properties": { "target": { "$ref": "#/components/schemas/test._common___Target" } }
+                  }
+                }
+              }
+            }
+            """);
+        var overrides = new TestModelOverrides();
+        overrides.MappedTypes["test._common___Target"] = "Mapped";
+        var resolver = new ModelTypeResolver(overrides, new SchemaCatalog(document));
+        var properties = document.Components.Schemas["test._common___Holder"].ActualSchema.Properties;
+
+        Assert.Equal("Mapped", resolver.ResolveTypeRef(properties["target"]).ToCsharp());
+    }
+
     private static string GetId(SchemaCatalog catalog, NJsonSchema.JsonSchema schema)
     {
         Assert.True(catalog.TryGetId(schema, out var id));
