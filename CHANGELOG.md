@@ -9,6 +9,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Added a `.NET format` GitHub Actions workflow that runs `dotnet format --verify-no-changes` on pushes and pull requests to `main`
 - Added `HttpConnection.CreateDefaultSocketsHttpHandler(settings)` to build a `SocketsHttpHandler` from connection settings, for use as the primary handler of an `HttpClient` passed to `HttpConnection(Func<RequestData, HttpClient>)` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
 - Added `HttpConnection.CreateDefaultHttpMessageHandler(settings)` to build the default `HttpMessageHandler` for connection settings, returning `SocketsHttpHandler` on .NET Core 2.1+ and `HttpClientHandler` otherwise. The default `HttpConnection` still uses `HttpClientHandler` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
+- Added code generation of request bodies that are a `oneOf` with a `discriminator`, with one generated type per variant
 ### Removed
 ### Fixed
 - Fixed the code generator emitting duplicate low-level client overloads by merging paths that share a signature into one method with optional path parts ([#1121](https://github.com/opensearch-project/opensearch-net/pull/1121))
