@@ -14,6 +14,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed the code generator emitting duplicate low-level client overloads by merging paths that share a signature into one method with optional path parts ([#1121](https://github.com/opensearch-project/opensearch-net/pull/1121))
 - Fixed the code generator emitting an undefined `Ishards` type for properties that reference a schema through a `$ref` alias ([#1122](https://github.com/opensearch-project/opensearch-net/pull/1122))
 - Fixed `OpenSearch.Net.Auth.AwsSigV4` throwing `MissingMethodException` on AWSSDK.Core 4.1.x by calling `AWSSDKUtils.CompressSpaces(string, bool)` explicitly ([#1110](https://github.com/opensearch-project/opensearch-net/pull/1110))
+- Fixed CI discovering no tests in the custom xunit test projects by pinning `xunit.runner.visualstudio` back to 2.8.2 for them
 ### Dependencies
 - Bumps `AWSSDK.Core` from 4.0.102.18 to 4.1.1.2, except on `net8.0` where `OpenSearch.Net.Auth.AwsSigV4` stays on 4.0.102.18
 
