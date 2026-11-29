@@ -4,7 +4,7 @@
 @using SemanticVersioning
 @using Version = SemanticVersioning.Version
 @inherits ApiGenerator.CodeTemplatePage<LowLevelClientMethod>
-/// <summary>@Model.HttpMethod on @Model.Path@(Raw(Model.OfficialDocumentationLink.IsNullOrEmpty() ? "" : " <para>" + Model.OfficialDocumentationLink + "</para>"))</summary>
+/// <summary>@Model.HttpMethod on @Model.PathsForDocs@(Raw(Model.OfficialDocumentationLink.IsNullOrEmpty() ? "" : " <para>" + Model.OfficialDocumentationLink + "</para>"))</summary>
 @foreach (var part in Model.Parts)
 {
 <text>      /// @Raw("<param name=\""+part.NameAsArgument+"\">")@part.Description@Raw("</param>")

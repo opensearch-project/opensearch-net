@@ -16,17 +16,35 @@ namespace ApiGenerator.Tests;
 public class LowLevelClientMethodsTests
 {
     [Fact]
-    public void PathsDifferingOnlyByPartName_EmitOneOverload()
+    public void PathsDifferingOnlyByPartName_EmitOneMethodWithAllPartsOptional()
     {
-        var endpoint = CreateEndpoint("wlm.stats", "stats", "wlm",
+        var method = Assert.Single(WlmStats().LowLevelClientMethods);
+
+        Assert.Equal(
+            "string nodeId = null, string workloadGroupId = null, StatsRequestParameters requestParameters = null",
+            method.Arguments);
+    }
+
+    [Fact]
+    public void PathsDifferingOnlyByPartName_KeepEveryPathReachable()
+    {
+        var method = Assert.Single(WlmStats().LowLevelClientMethods);
+
+        Assert.Equal(
+            "nodeId == null && workloadGroupId == null ? \"_wlm/stats\" : "
+            + "nodeId != null && workloadGroupId == null ? Url($\"_wlm/{nodeId:nodeId}/stats\") : "
+            + "nodeId == null && workloadGroupId != null ? Url($\"_wlm/stats/{workloadGroupId:workloadGroupId}\") : "
+            + "nodeId != null && workloadGroupId != null ? Url($\"_wlm/{nodeId:nodeId}/stats/{workloadGroupId:workloadGroupId}\") : "
+            + "throw new ArgumentException(\"No path of Stats takes exactly the given parts (node_id, workload_group_id)\")",
+            method.UrlInCode);
+    }
+
+    private static ApiEndpoint WlmStats() =>
+        CreateEndpoint("wlm.stats", "stats", "wlm",
             Path("/_wlm/stats"),
             Path("/_wlm/{node_id}/stats", "node_id"),
-            Path("/_wlm/stats/{workload_group_id}", "workload_group_id"));
-
-        var paths = endpoint.LowLevelClientMethods.Select(m => m.Path).ToList();
-
-        Assert.Equal(new[] { "/_wlm/stats", "/_wlm/{node_id}/stats" }, paths);
-    }
+            Path("/_wlm/stats/{workload_group_id}", "workload_group_id"),
+            Path("/_wlm/{node_id}/stats/{workload_group_id}", "node_id", "workload_group_id"));
 
     [Fact]
     public void PathsWithDifferentMethodNames_AreAllKept()

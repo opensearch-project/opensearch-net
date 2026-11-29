@@ -195,7 +195,7 @@ namespace ApiGenerator.Domain.Specification
                     Generator.ApiGenerator.Warnings.Add($"API '{Name}' has no documentation");
 
                 var httpMethod = PreferredHttpMethod;
-                var seenSignatures = new HashSet<string>();
+                var perPath = new List<LowLevelClientMethod>();
                 foreach (var path in Url.AllPaths)
                 {
                     var methodName = CsharpNames.PerPathMethodName(path.Path);
@@ -220,32 +220,46 @@ namespace ApiGenerator.Domain.Specification
                         mapsApiArgumentHints.Add("body");
                     }
 
-                    // Paths whose parts differ only by name share one C# signature and would not compile.
-                    if (!seenSignatures.Add(methodName + "(" + string.Join(",", parts.Select(p => p.LowLevelTypeName)) + ")"))
-                        continue;
-
                     var args = parts
                         .Select(p => p.Argument)
                         .Concat(new[] { CsharpNames.ParametersName + " requestParameters = null" })
                         .ToList();
 
-                    var apiMethod = new LowLevelClientMethod
-                    {
-                        Arguments = string.Join(", ", args),
-                        MapsApiArguments = string.Join(", ", mapsApiArgumentHints),
-                        CsharpNames = CsharpNames,
-                        PerPathMethodName = methodName,
-                        HttpMethod = httpMethod,
-                        OfficialDocumentationLink = OfficialDocumentationLink?.Url,
-                        Stability = Stability,
-                        Deprecation = path.Deprecation,
-                        Path = path.Path,
-                        Parts = parts,
-                        Url = Url,
-                        HasBody = Body != null,
-                        VersionAdded = path.VersionAdded,
-                    };
-                    _lowLevelClientMethods.Add(apiMethod);
+                    perPath.Add(
+                        new LowLevelClientMethod
+                        {
+                            Arguments = string.Join(", ", args),
+                            MapsApiArguments = string.Join(", ", mapsApiArgumentHints),
+                            CsharpNames = CsharpNames,
+                            PerPathMethodName = methodName,
+                            HttpMethod = httpMethod,
+                            OfficialDocumentationLink = OfficialDocumentationLink?.Url,
+                            Stability = Stability,
+                            Deprecation = path.Deprecation,
+                            Path = path.Path,
+                            Parts = parts,
+                            Url = Url,
+                            HasBody = Body != null,
+                            VersionAdded = path.VersionAdded,
+                        }
+                    );
+                }
+
+                // Paths whose parts differ only by name share one C# signature and would not compile.
+                // Such a method name gets a single method taking every part as optional.
+                var colliding = perPath
+                    .GroupBy(m => m.PerPathMethodName)
+                    .Where(g => g.Select(m => string.Join(",", m.Parts.Select(p => p.LowLevelTypeName))).Distinct().Count() < g.Count())
+                    .Select(g => g.Key)
+                    .ToHashSet();
+
+                var merged = new HashSet<string>();
+                foreach (var method in perPath)
+                {
+                    if (!colliding.Contains(method.PerPathMethodName))
+                        _lowLevelClientMethods.Add(method);
+                    else if (merged.Add(method.PerPathMethodName))
+                        _lowLevelClientMethods.Add(LowLevelClientMethod.Merge(perPath.Where(m => m.PerPathMethodName == method.PerPathMethodName).ToList(), CsharpNames.ParametersName));
                 }
                 return _lowLevelClientMethods;
             }
