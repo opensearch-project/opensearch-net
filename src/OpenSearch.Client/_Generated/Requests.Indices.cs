@@ -376,15 +376,14 @@ namespace OpenSearch.Client
         protected ICloseIndexRequest Self => this;
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesClose;
 
-        /// <summary>/{index}/_close</summary>
-        /// <param name="index">this parameter is required</param>
-        public CloseIndexRequest(Indices index)
-            : base(r => r.Required("index", index)) { }
-
-        /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
-        [SerializationConstructor]
-        protected CloseIndexRequest()
+        /// <summary>/_close</summary>
+        public CloseIndexRequest()
             : base() { }
+
+        /// <summary>/{index}/_close</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public CloseIndexRequest(Indices index)
+            : base(r => r.Optional("index", index)) { }
 
         // values part of the url path
         [IgnoreDataMember]
@@ -906,16 +905,21 @@ namespace OpenSearch.Client
         protected IAliasExistsRequest Self => this;
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesAliasExists;
 
+        /// <summary>/{index}/_alias</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public AliasExistsRequest(Indices index)
+            : base(r => r.Optional("index", index)) { }
+
         /// <summary>/{index}/_alias/{name}</summary>
         /// <param name="index">Optional, accepts null</param>
-        /// <param name="name">this parameter is required</param>
+        /// <param name="name">Optional, accepts null</param>
         public AliasExistsRequest(Indices index, Names name)
-            : base(r => r.Optional("index", index).Required("name", name)) { }
+            : base(r => r.Optional("index", index).Optional("name", name)) { }
 
         /// <summary>/_alias/{name}</summary>
-        /// <param name="name">this parameter is required</param>
+        /// <param name="name">Optional, accepts null</param>
         public AliasExistsRequest(Names name)
-            : base(r => r.Required("name", name)) { }
+            : base(r => r.Optional("name", name)) { }
 
         /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
         [SerializationConstructor]
@@ -1717,7 +1721,7 @@ namespace OpenSearch.Client
         public GetIndexSettingsRequest(Indices index)
             : base(r => r.Optional("index", index)) { }
 
-        /// <summary>/{index}/_settings/{name}</summary>
+        /// <summary>/{index}/_setting/{name}</summary>
         /// <param name="index">Optional, accepts null</param>
         /// <param name="name">Optional, accepts null</param>
         public GetIndexSettingsRequest(Indices index, Names name)
@@ -1890,15 +1894,14 @@ namespace OpenSearch.Client
         protected IOpenIndexRequest Self => this;
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesOpen;
 
-        /// <summary>/{index}/_open</summary>
-        /// <param name="index">this parameter is required</param>
-        public OpenIndexRequest(Indices index)
-            : base(r => r.Required("index", index)) { }
-
-        /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
-        [SerializationConstructor]
-        protected OpenIndexRequest()
+        /// <summary>/_open</summary>
+        public OpenIndexRequest()
             : base() { }
+
+        /// <summary>/{index}/_open</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public OpenIndexRequest(Indices index)
+            : base(r => r.Optional("index", index)) { }
 
         // values part of the url path
         [IgnoreDataMember]
