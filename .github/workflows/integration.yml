@@ -74,6 +74,8 @@ jobs:
         working-directory: client
         env:
           OSC_USE_STJ: ${{ matrix.engine.use_stj }}
+          # The PyTorch library bundled by OpenSearch 2.6 to 2.8 needs an executable stack, which glibc 2.41+ refuses by default.
+          GLIBC_TUNABLES: glibc.rtld.execstack=2
 
       - name: Upload test report
         if: failure()

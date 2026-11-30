@@ -9,7 +9,7 @@
     <PackageReference Include="JunitXml.TestLogger" />
     <PackageReference Include="Nullean.VsTest.Pretty.TestLogger" />
     <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio">
+    <PackageReference Include="xunit.runner.visualstudio" VersionOverride="3.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
