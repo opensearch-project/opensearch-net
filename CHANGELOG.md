@@ -17,6 +17,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed `OpenSearch.Net.Auth.AwsSigV4` throwing `MissingMethodException` on AWSSDK.Core 4.1.x by calling `AWSSDKUtils.CompressSpaces(string, bool)` explicitly ([#1110](https://github.com/opensearch-project/opensearch-net/pull/1110))
 - Fixed CI discovering no tests in the custom xunit test projects by pinning `xunit.runner.visualstudio` back to 2.8.2 for them ([#1123](https://github.com/opensearch-project/opensearch-net/pull/1123))
 - Fixed the code generator changing high-level method signatures when a new route leaves no path part on every route of an API
+- Fixed the code generator choosing an alias path such as `/{index}/_setting/{name}` over the path that has the same parts
 ### Dependencies
 - Bumps `AWSSDK.Core` from 4.0.102.18 to 4.1.1.2, except on `net8.0` where `OpenSearch.Net.Auth.AwsSigV4` stays on 4.0.102.18
 
