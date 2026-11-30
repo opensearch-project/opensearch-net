@@ -51,6 +51,8 @@ namespace Tests.SearchRelevance
 
         // ── Request serialization ────────────────────────────────────────────────
 
+        // PutExperimentsRequest and PutJudgmentsRequest carry only a Body (no [DataMember] properties), so
+        // HasDataMembers drops them; SearchRelevanceGeneratedSerializationTests covers them explicitly.
         public static IEnumerable<object[]> SearchRelevanceRequestTypes =>
             FindSearchRelevanceTypes("Request")
                 .Where(t => HasDataMembers(t))
@@ -110,8 +112,8 @@ namespace Tests.SearchRelevance
             "GetExperimentsResponse", "GetJudgmentsResponse", "GetNodeStatsResponse",
             "GetQuerySetsResponse", "GetScheduledExperimentsResponse",
             "GetSearchConfigurationsResponse", "GetSearchRelevanceStatsResponse",
-			// Composition-flattened variant types (search_relevance.put_experiments/put_judgments
-			// anyOf/oneOf siblings — see OperationModel.FlattenCompositionProperties)
+			// Discriminated variant types of search_relevance.put_experiments/put_judgments; they
+			// serialize the constant "type", so they are covered in SearchRelevanceGeneratedSerializationTests
 			"PutHybridOptimizerExperimentRequest", "PutPairwiseExperimentRequest",
             "PutPointwiseExperimentRequest", "PutLLMJudgmentsRequest", "PutUBIJudgmentsRequest",
             "PutImportJudgmentsRequest",

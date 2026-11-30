@@ -101,37 +101,6 @@ namespace OpenSearch.Net.Specification.IndicesApi
         }
     }
 
-    ///<summary>Request options for SyncedFlush <para></para></summary>
-    public class SyncedFlushRequestParameters : RequestParameters<SyncedFlushRequestParameters>
-    {
-        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
-        public override bool SupportsBody => false;
-
-        ///<summary>
-        /// Whether to ignore if a wildcard indices expression resolves into no concrete indices. (This includes `_all` string or when no indices have
-        /// been specified)
-        ///</summary>
-        public bool? AllowNoIndices
-        {
-            get => Q<bool?>("allow_no_indices");
-            set => Q("allow_no_indices", value);
-        }
-
-        ///<summary>Whether to expand wildcard expression to concrete indices that are open, closed or both.</summary>
-        public ExpandWildcards? ExpandWildcards
-        {
-            get => Q<ExpandWildcards?>("expand_wildcards");
-            set => Q("expand_wildcards", value);
-        }
-
-        ///<summary>Whether specified concrete indices should be ignored when unavailable (missing or closed)</summary>
-        public bool? IgnoreUnavailable
-        {
-            get => Q<bool?>("ignore_unavailable");
-            set => Q("ignore_unavailable", value);
-        }
-    }
-
     public partial class GetIndexRequestParameters
     {
         ///<summary>Whether to add the type name to the response (default: false)</summary>

@@ -38,9 +38,9 @@ namespace ApiGenerator.Domain.Code.HighLevel.Methods
     {
         private readonly bool _selectorIsOptional;
 
-        protected FluentSyntaxBase(CsharpNames names, IReadOnlyCollection<UrlPart> parts, bool selectorIsOptional, string link, string summary, Deprecation deprecated, Version versionAdded)
+        protected FluentSyntaxBase(CsharpNames names, UrlInformation url, bool selectorIsOptional, string link, string summary, Deprecation deprecated, Version versionAdded)
             : base(names, link, summary, deprecated, versionAdded) =>
-            (UrlParts, _selectorIsOptional) = (CreateDescriptorArgs(parts), selectorIsOptional);
+            (UrlParts, _selectorIsOptional) = (CreateDescriptorArgs(url), selectorIsOptional);
 
         private IReadOnlyCollection<UrlPart> UrlParts { get; }
 
@@ -72,8 +72,9 @@ namespace ApiGenerator.Domain.Code.HighLevel.Methods
             ? $"<{string.Join(", ", CsharpNames.HighLevelDescriptorMethodGenerics)}>"
             : null;
 
-        private List<UrlPart> CreateDescriptorArgs(IReadOnlyCollection<UrlPart> parts)
+        private List<UrlPart> CreateDescriptorArgs(UrlInformation url)
         {
+            var parts = url.Parts;
             var requiredParts = parts.Where(p => p.Required).ToList();
 
             //Many api's return ALOT of information by default e.g get_alias or get_mapping
@@ -83,13 +84,20 @@ namespace ApiGenerator.Domain.Code.HighLevel.Methods
             var willInferFromDocument = CsharpNames.GenericsDeclaredOnDescriptor?.Contains("Document") ?? false;
             if (!requiredParts.Any() && CsharpNames.Namespace != "Cat")
             {
-                var candidates = new[]
-                {
-                    //only make index part the first argument if the descriptor is not generic on T.*?Document
-                    parts.FirstOrDefault(p => p.Type == "list" && (p.Name == "index" || p.Name == "indices") && !willInferFromDocument),
-                    parts.FirstOrDefault(p => p.Name == "name"),
-                };
+                var candidates = CodeConfiguration.FallbackDescriptorArgument.TryGetValue(CsharpNames.RestSpecName, out var pinned)
+                    ? new[] { parts.FirstOrDefault(p => p.Name == pinned) }
+                    : new[]
+                    {
+                        //only make index part the first argument if the descriptor is not generic on T.*?Document
+                        parts.FirstOrDefault(p => p.Type == "list" && (p.Name == "index" || p.Name == "indices") && !willInferFromDocument),
+                        parts.FirstOrDefault(p => p.Name == "name"),
+                    };
                 requiredParts = candidates.Where(p => p != null).Take(1).ToList();
+
+                // A pinned part keeps its required argument. Without a partless route the descriptor's parameterless
+                // constructor is protected, so the part must go to its constructor too.
+                if (pinned != null || !url.Paths.Any(path => path.Parts.Count == 0))
+                    requiredParts = requiredParts.Select(AsRequired).ToList();
             }
             if (!willInferFromDocument)
                 return requiredParts;
@@ -116,6 +124,16 @@ namespace ApiGenerator.Domain.Code.HighLevel.Methods
         }
 
         private bool IsDocumentRequest => CodeConfiguration.DocumentRequests.Contains(CsharpNames.RequestInterfaceName);
+
+        private static UrlPart AsRequired(UrlPart p) => new()
+        {
+            Name = p.Name,
+            Type = p.Type,
+            Description = p.Description,
+            Deprecated = p.Deprecated,
+            ClrTypeNameOverride = p.ClrTypeNameOverride,
+            Required = true,
+        };
         private string GenericFirstArgument =>
             CsharpNames.GenericsDeclaredOnDescriptor.Replace("<", "").Replace(">", "").Split(",").First().Trim();
 

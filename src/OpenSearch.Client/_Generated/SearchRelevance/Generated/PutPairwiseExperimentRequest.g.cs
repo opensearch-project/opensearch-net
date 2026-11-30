@@ -29,7 +29,7 @@ namespace OpenSearch.Client
 {
     [InterfaceDataContract]
     [ReadAs(typeof(PutPairwiseExperimentRequest))]
-    public interface IPutPairwiseExperimentRequest
+    public interface IPutPairwiseExperimentRequest : IPutExperimentsRequestBody
     {
         [DataMember(Name = "querySetId")]
         string QuerySetId { get; set; }
@@ -39,27 +39,24 @@ namespace OpenSearch.Client
 
         [DataMember(Name = "size")]
         int? Size { get; set; }
-
-        [DataMember(Name = "type")]
-        string Type { get; set; }
     }
 
     public class PutPairwiseExperimentRequest : IPutPairwiseExperimentRequest
     {
+        public string Type => "PAIRWISE_COMPARISON";
         public string QuerySetId { get; set; }
         public IList<string> SearchConfigurationList { get; set; }
         public int? Size { get; set; }
-        public string Type { get; set; }
     }
 
     public class PutPairwiseExperimentRequestDescriptor
         : DescriptorBase<PutPairwiseExperimentRequestDescriptor, IPutPairwiseExperimentRequest>,
             IPutPairwiseExperimentRequest
     {
+        string IPutExperimentsRequestBody.Type => "PAIRWISE_COMPARISON";
         string IPutPairwiseExperimentRequest.QuerySetId { get; set; }
         IList<string> IPutPairwiseExperimentRequest.SearchConfigurationList { get; set; }
         int? IPutPairwiseExperimentRequest.Size { get; set; }
-        string IPutPairwiseExperimentRequest.Type { get; set; }
 
         public PutPairwiseExperimentRequestDescriptor QuerySetId(string querySetId) =>
             Assign(querySetId, (a, v) => a.QuerySetId = v);
@@ -70,8 +67,5 @@ namespace OpenSearch.Client
 
         public PutPairwiseExperimentRequestDescriptor Size(int? size) =>
             Assign(size, (a, v) => a.Size = v);
-
-        public PutPairwiseExperimentRequestDescriptor Type(string type) =>
-            Assign(type, (a, v) => a.Type = v);
     }
 }

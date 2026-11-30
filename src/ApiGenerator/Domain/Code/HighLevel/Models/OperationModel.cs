@@ -10,6 +10,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ApiGenerator.Configuration.Overrides;
 using ApiGenerator.Generator;
 using NJsonSchema;
@@ -57,17 +58,19 @@ public sealed class OperationModel
             groupModel.PathParameters.Select(p => p.Name),
             StringComparer.Ordinal);
 
-        // oneOf/anyOf request body: flatten all variants' properties into a single request class,
-        // same treatment as the response side below. A bare composition schema (no wrapper key,
-        // no discriminator — e.g. search_relevance.put_experiments' anyOf of three sibling experiment
-        // types) has no top-level Properties of its own, so BuildProperties would otherwise emit an
-        // empty request type.
-        var requestProps = HasFlattenableComposition(requestSchema)
-            ? FlattenCompositionProperties(requestSchema, resolver, normalization, skipWireNames: pathParamNames)
-            : BuildProperties(requestSchema, resolver, skipWireNames: pathParamNames,
-                plugin: registry, operationGroup: operationGroup);
+        // A oneOf request body with a discriminator becomes one generated type per variant. Any other
+        // oneOf/anyOf body (no discriminator) is flattened into a single request class, same as the
+        // response side below.
+        var discriminatedBody = TryBuildDiscriminatedBody(
+            operationGroup, requestCsharpName, requestSchema, registry, resolver, normalization);
+        var requestProps = discriminatedBody != null
+            ? new List<ModelProperty>()
+            : HasFlattenableComposition(requestSchema)
+                ? FlattenCompositionProperties(requestSchema, resolver, normalization, skipWireNames: pathParamNames)
+                : BuildProperties(requestSchema, resolver, skipWireNames: pathParamNames,
+                    plugin: registry, operationGroup: operationGroup);
         var versionAdded = groupModel.VersionAdded;
-        var request = new RequestModel(operationGroup + "___RequestBody", requestCsharpName, requestProps, versionAdded);
+        var request = new RequestModel(operationGroup + "___RequestBody", requestCsharpName, requestProps, versionAdded, discriminatedBody);
 
         var responseSchema = groupModel.PrimarySuccessResponse?.Schema;
 
@@ -92,6 +95,91 @@ public sealed class OperationModel
             ReferencedEnums = enums,
             GroupModel = groupModel
         };
+    }
+
+    /// <summary>
+    /// Builds one <see cref="ObjectModel"/> per variant of a discriminated <c>oneOf</c>/<c>anyOf</c> body, or
+    /// returns null (flatten) when the discriminator values cannot be read from the spec or a variant is inline.
+    /// shortcut: an inline variant flattens the whole body; give inline variants a type when a spec needs it.
+    /// </summary>
+    private static DiscriminatedBodyModel? TryBuildDiscriminatedBody(
+        string operationGroup, string requestCsharpName, JsonSchema requestSchema,
+        IModelOverrides registry, ModelTypeResolver resolver, NormalizationResult? normalization)
+    {
+        if (normalization == null)
+            return null;
+
+        var union = new UnionClassifier(resolver.Schemas).TryClassify(operationGroup + "___RequestBody", requestSchema);
+        if (union is not { Encoding: UnionEncoding.InternalDiscriminator, DiscriminatorProperty: { } discriminator }
+            || !Regex.IsMatch(discriminator, "^[A-Za-z0-9_.-]+$")
+            || union.Variants.Any(v => v.BodySchemaId == null || v.BodySchema == null || !IsSafeLiteral(v.Key)))
+            return null;
+
+        var duplicate = union.Variants.GroupBy(v => v.Key).Concat(union.Variants.GroupBy(v => v.BodySchemaId))
+            .FirstOrDefault(g => g.Count() > 1);
+        if (duplicate != null)
+            throw new InvalidOperationException(
+                $"Discriminated body of '{operationGroup}' repeats '{duplicate.Key}' across variants.");
+
+        var bodyName = requestCsharpName + "Body";
+        var discriminatorName = ToPascal(discriminator);
+        var variants = new List<DiscriminatedVariant>();
+        var baseIds = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var variant in union.Variants)
+        {
+            var schemaId = variant.BodySchemaId!;
+            var props = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
+            var required = new HashSet<string>(StringComparer.Ordinal);
+            CollectEffectiveProperties(variant.BodySchema!, normalization, props, required, new HashSet<JsonSchema>(ReferenceEqualityComparer.Instance));
+            CollectBaseSchemaIds(variant.BodySchema!, resolver.Schemas, baseIds);
+
+            props.Remove(discriminator);
+            var modelProps = NamespaceModel.BuildProperties(schemaId, props, required, registry, resolver);
+
+            var model = new ObjectModel(schemaId, resolver.CsharpTypeName(schemaId), modelProps,
+                normalization.IsExplicitlyOpen(schemaId),
+                Discriminator: new DiscriminatorValue("I" + bodyName, discriminatorName, variant.Key));
+            variants.Add(new DiscriminatedVariant(variant.Key, model));
+        }
+
+        return new DiscriminatedBodyModel(operationGroup + "___RequestBodyUnion", bodyName, requestCsharpName,
+            discriminator, discriminatorName, variants, baseIds.ToList());
+    }
+
+    private static bool IsSafeLiteral(string value) =>
+        value.All(c => c != '"' && c != '\\' && !char.IsControl(c));
+
+    private static void CollectBaseSchemaIds(JsonSchema schema, SchemaCatalog catalog, ISet<string> ids)
+    {
+        foreach (var member in schema.ActualSchema.AllOf.Where(m => m.HasReference))
+            if (catalog.TryGetId(member, out var id) && ids.Add(id!))
+                CollectBaseSchemaIds(member, catalog, ids);
+    }
+
+    // Follows every allOf member so the $ref bases of inline variants are included.
+    private static void CollectEffectiveProperties(
+        JsonSchema schema, NormalizationResult? normalization,
+        Dictionary<string, JsonSchema> props, HashSet<string> required, HashSet<JsonSchema> visited)
+    {
+        var actual = schema.ActualSchema;
+        if (!visited.Add(actual))
+            return;
+
+        foreach (var member in actual.AllOf)
+            CollectEffectiveProperties(member, normalization, props, required, visited);
+
+        if (normalization != null && normalization.TryGetForSchema(actual, out var normalized))
+        {
+            foreach (var (name, property) in normalized.EffectiveProperties)
+                props[name] = property;
+            required.UnionWith(normalized.RequiredProperties);
+        }
+        else
+        {
+            foreach (var (name, property) in actual.Properties)
+                props[name] = property;
+            required.UnionWith(actual.RequiredProperties);
+        }
     }
 
     // Properties defined on the hand-written WriteResponseBase; subclasses must not redeclare them.
@@ -256,13 +344,7 @@ public sealed class OperationModel
         return result.OrderBy(t => t.CsharpName, StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>
-    /// A schema is a "bare composition" — <c>oneOf</c>/<c>anyOf</c> of sibling schemas with no
-    /// wrapper key or discriminator of its own — when it has no top-level properties but does
-    /// have composition members. <see cref="UnionClassifier"/> handles wrapper-key/discriminator
-    /// encodings; this covers the remaining case where the spec author just listed alternative
-    /// full-object shapes (e.g. search_relevance's per-experiment-type / per-judgment-type bodies).
-    /// </summary>
+    // Properties of a oneOf/anyOf with no top-level properties are merged into one type.
     private static bool HasFlattenableComposition(JsonSchema schema)
     {
         var actual = schema.ActualSchema;
@@ -287,16 +369,9 @@ public sealed class OperationModel
 
         foreach (var variant in variants)
         {
-            var variantActual = variant.ActualSchema;
-            // Use normalized effective properties when available so allOf-composed variant
-            // properties are included (plain .Properties only covers top-level declarations).
-            IReadOnlyDictionary<string, JsonSchema> variantProps;
-            if (normalization != null && normalization.TryGetForSchema(variantActual, out var normalized))
-                variantProps = normalized.EffectiveProperties;
-            else
-                variantProps = variantActual.Properties != null
-                    ? variantActual.Properties.ToDictionary(p => p.Key, p => (JsonSchema)p.Value, StringComparer.Ordinal)
-                    : new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
+            var variantProps = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
+            CollectEffectiveProperties(variant, normalization, variantProps, new HashSet<string>(),
+                new HashSet<JsonSchema>(ReferenceEqualityComparer.Instance));
 
             foreach (var p in variantProps.OrderBy(p => p.Key, StringComparer.Ordinal))
             {

@@ -123,7 +123,7 @@ public class UnionClassifierTests
     }
 
     [Fact]
-    public async Task InternalDiscriminator_ExtractsVariantKeysFromTitles()
+    public async Task InternalDiscriminator_ExtractsVariantKeysFromEnumValues()
     {
         var doc = await OpenApiDocument.FromJsonAsync(InternalDiscriminatorSpec);
         var catalog = new SchemaCatalog(doc);
@@ -133,6 +133,18 @@ public class UnionClassifierTests
 
         Assert.Contains(model.Variants, v => v.Key == "linear");
         Assert.Contains(model.Variants, v => v.Key == "simple");
+    }
+
+    [Fact]
+    public async Task InternalDiscriminator_DoesNotInventValueFromTitleOrSchemaId()
+    {
+        var doc = await OpenApiDocument.FromJsonAsync(InternalDiscriminatorSpec.Replace(
+            "\"enum\": [ \"linear\" ]", "\"description\": \"x\"").Replace("\"enum\": [ \"simple\" ]", "\"description\": \"y\""));
+        var classifier = new UnionClassifier(new SchemaCatalog(doc));
+
+        var model = classifier.Classify("test._common___AggregationUnion", doc.Components.Schemas["test._common___AggregationUnion"]);
+
+        Assert.Equal(UnionEncoding.Unknown, model.Encoding);
     }
 
     [Fact]
@@ -550,7 +562,7 @@ public class UnionClassifierTests
                     "title": "linear",
                     "type": "object",
                     "properties": {
-                      "model": { "type": "string" },
+                      "model": { "type": "string", "enum": [ "linear" ] },
                       "settings": { "type": "object" }
                     }
                   },
@@ -558,7 +570,7 @@ public class UnionClassifierTests
                     "title": "simple",
                     "type": "object",
                     "properties": {
-                      "model": { "type": "string" },
+                      "model": { "type": "string", "enum": [ "simple" ] },
                       "window": { "type": "integer" }
                     }
                   }
@@ -620,6 +632,7 @@ public class UnionClassifierTests
                     "title": "foo",
                     "type": "object",
                     "properties": {
+                      "type": { "type": "string", "enum": [ "foo" ] },
                       "foo": { "type": "object" }
                     },
                     "required": ["foo"]
