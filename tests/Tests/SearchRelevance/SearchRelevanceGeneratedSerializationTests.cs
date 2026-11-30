@@ -1,3 +1,4 @@
+using System.Runtime.Serialization;
 /* SPDX-License-Identifier: Apache-2.0
 *
 * The OpenSearch Contributors require contributions made to
@@ -17,9 +18,9 @@ namespace Tests.SearchRelevance
     /// Round-trip serialization tests for a representative sample of generated search_relevance
     /// namespace types, covering three shapes specific to this namespace: (1) a request whose wire
     /// properties are camelCase rather than the snake_case used elsewhere in the spec, (2) the
-    /// composition-flattened <c>PutExperimentsRequest</c>/<c>PutJudgmentsRequest</c> (a bare
-    /// <c>anyOf</c>/<c>oneOf</c> of sibling schemas merged into one type — see
-    /// <c>OperationModel.FlattenCompositionProperties</c>), and (3) a list-endpoint response that
+    /// discriminated <c>PutExperimentsRequest</c>/<c>PutJudgmentsRequest</c> bodies (a <c>oneOf</c> with a
+    /// <c>type</c> discriminator, one generated type per variant — see
+    /// <c>OperationModel.TryBuildDiscriminatedBody</c>), and (3) a list-endpoint response that
     /// reuses the shared <c>_core.search___SearchResult</c> envelope from outside the
     /// search_relevance namespace.
     /// </summary>
@@ -54,14 +55,12 @@ namespace Tests.SearchRelevance
         }
 
         /// <summary>
-        /// Test 2: <c>PutExperimentsRequest</c> — the flattened <c>anyOf</c> of
-        /// <c>PutHybridOptimizerExperimentRequest</c>/<c>PutPointwiseExperimentRequest</c>/
-        /// <c>PutPairwiseExperimentRequest</c>. Verifies that fields from all three sibling schemas
-        /// (including the pointwise-only <c>judgmentList</c>) are present on the single merged
-        /// request type and serialize with their original camelCase wire names.
+        /// Test 2: <c>PutExperimentsRequest</c> has a <c>oneOf</c> body discriminated by <c>type</c>. The body is one
+        /// generated variant type; its wire form is flat, with the fields of the shared base schema, the variant's
+        /// own fields and the constant discriminator.
         /// </summary>
         [U]
-        public void PutExperimentsRequest_FlattenedUnionFields_SerializeCorrectly()
+        public void PutExperimentsRequest_DiscriminatedBody_SerializesFlat()
         {
             var expectedJson = new
             {
@@ -69,19 +68,90 @@ namespace Tests.SearchRelevance
                 searchConfigurationList = new[] { "config-a", "config-b" },
                 judgmentList = new[] { "judg-1" },
                 size = 10,
-                type = "PAIRWISE_COMPARISON",
+                type = "POINTWISE_EVALUATION",
             };
 
             var request = new PutExperimentsRequest
             {
-                QuerySetId = "qs-1",
-                SearchConfigurationList = new[] { "config-a", "config-b" },
-                JudgmentList = new[] { "judg-1" },
-                Size = 10,
-                Type = "PAIRWISE_COMPARISON",
+                Body = new PutPointwiseExperimentRequest
+                {
+                    QuerySetId = "qs-1",
+                    SearchConfigurationList = new[] { "config-a", "config-b" },
+                    JudgmentList = new[] { "judg-1" },
+                    Size = 10,
+                },
             };
 
             Expect(expectedJson).FromRequest(c => c.SearchRelevance.PutExperiments(request));
+        }
+
+        [U]
+        public void PutExperimentsDescriptor_VariantSelector_SerializesDiscriminator()
+        {
+            var expectedJson = new
+            {
+                querySetId = "qs-1",
+                searchConfigurationList = new[] { "config-a" },
+                size = 5,
+                type = "PAIRWISE_COMPARISON",
+            };
+
+            Expect(expectedJson).FromRequest(c => c.SearchRelevance.PutExperiments(d => d
+                .PutPairwiseExperiment(e => e
+                    .QuerySetId("qs-1")
+                    .SearchConfigurationList(new[] { "config-a" })
+                    .Size(5))));
+        }
+
+        [U]
+        public void PutExperimentsRequestBody_Deserializes_ToVariantByDiscriminator()
+        {
+            const string json = """
+                {"type":"HYBRID_OPTIMIZER","querySetId":"qs-1","searchConfigurationList":["a"],"size":3,"judgmentList":["j"]}
+                """;
+
+            var body = Expect(json).NoRoundTrip().DeserializesTo<IPutExperimentsRequestBody>();
+
+            var hybrid = body.Should().BeOfType<PutHybridOptimizerExperimentRequest>().Subject;
+            hybrid.Type.Should().Be("HYBRID_OPTIMIZER");
+            hybrid.QuerySetId.Should().Be("qs-1");
+            hybrid.Size.Should().Be(3);
+            hybrid.JudgmentList.Should().Equal("j");
+        }
+
+        [U]
+        public void PutExperimentsRequest_UnknownBodyType_SerializesRuntimeObject()
+        {
+            var expectedJson = new { type = "CUSTOM", foo = "bar" };
+
+            var request = new PutExperimentsRequest { Body = new CustomExperimentBody { Foo = "bar" } };
+
+            Expect(expectedJson).FromRequest(c => c.SearchRelevance.PutExperiments(request));
+        }
+
+        private class CustomExperimentBody : IPutExperimentsRequestBody
+        {
+            [DataMember(Name = "type")] public string Type => "CUSTOM";
+            [DataMember(Name = "foo")] public string Foo { get; set; }
+        }
+
+        [U]
+        public void PutJudgmentsRequest_DiscriminatedBody_KeepsBaseSchemaFields()
+        {
+            var expectedJson = new
+            {
+                name = "my-judgments",
+                description = "from llm",
+                modelId = "model-1",
+                type = "LLM_JUDGMENT",
+            };
+
+            var request = new PutJudgmentsRequest
+            {
+                Body = new PutLLMJudgmentsRequest { Name = "my-judgments", Description = "from llm", ModelId = "model-1" },
+            };
+
+            Expect(expectedJson).FromRequest(c => c.SearchRelevance.PutJudgments(request));
         }
 
         /// <summary>
