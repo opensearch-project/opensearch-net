@@ -466,9 +466,33 @@ namespace OpenSearch.Client
         public SnapshotStatusDescriptor(Name repository, Names snapshot)
             : base(r => r.Optional("repository", repository).Optional("snapshot", snapshot)) { }
 
+        /// <summary>/_snapshot/{repository}/{snapshot}/{index}/_status</summary>
+        /// <param name="repository">Optional, accepts null</param>
+        /// <param name="snapshot">Optional, accepts null</param>
+        /// <param name="index">Optional, accepts null</param>
+        public SnapshotStatusDescriptor(Name repository, Names snapshot, Indices index)
+            : base(r =>
+                r.Optional("repository", repository)
+                    .Optional("snapshot", snapshot)
+                    .Optional("index", index)
+            ) { }
+
         // values part of the url path
+        Indices ISnapshotStatusRequest.Index => Self.RouteValues.Get<Indices>("index");
         Name ISnapshotStatusRequest.RepositoryName => Self.RouteValues.Get<Name>("repository");
         Names ISnapshotStatusRequest.Snapshot => Self.RouteValues.Get<Names>("snapshot");
+
+        /// <summary>A comma-separated list of index names for which to return snapshot status information.</summary>
+        public SnapshotStatusDescriptor Index(Indices index) =>
+            Assign(index, (a, v) => a.RouteValues.Optional("index", v));
+
+        /// <summary>a shortcut into calling Index(typeof(TOther))</summary>
+        public SnapshotStatusDescriptor Index<TOther>()
+            where TOther : class =>
+            Assign(typeof(TOther), (a, v) => a.RouteValues.Optional("index", (Indices)v));
+
+        /// <summary>A shortcut into calling Index(Indices.All)</summary>
+        public SnapshotStatusDescriptor AllIndices() => Index(Indices.All);
 
         /// <summary>The name of the repository containing the snapshot.</summary>
         public SnapshotStatusDescriptor RepositoryName(Name repository) =>

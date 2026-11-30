@@ -1888,6 +1888,14 @@ namespace OpenSearch.Net.Specification.IndicesApi
         }
     }
 
+    /// <summary>Request options for Scale</summary>
+    public partial class ScaleRequestParameters : RequestParameters<ScaleRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => true;
+        public override string OperationName => "indices.scale";
+    }
+
     /// <summary>Request options for Segments <para>https://docs.opensearch.org/latest/</para></summary>
     public partial class SegmentsRequestParameters : RequestParameters<SegmentsRequestParameters>
     {
@@ -2251,6 +2259,43 @@ namespace OpenSearch.Net.Specification.IndicesApi
         {
             get => Q<Level?>("level");
             set => Q("level", value);
+        }
+    }
+
+    /// <summary>Request options for SyncedFlush</summary>
+    public partial class SyncedFlushRequestParameters
+        : RequestParameters<SyncedFlushRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.synced_flush";
+
+        /// <summary>Whether to return an error when a wildcard expression or <c>_all</c> resolves only to missing or closed indexes.</summary>
+        public bool? AllowNoIndices
+        {
+            get => Q<bool?>("allow_no_indices");
+            set => Q("allow_no_indices", value);
+        }
+
+        /// <summary>The types of indexes that wildcard expressions can match.</summary>
+        public ExpandWildcards? ExpandWildcards
+        {
+            get => Q<ExpandWildcards?>("expand_wildcards");
+            set => Q("expand_wildcards", value);
+        }
+
+        /// <summary>Whether to ignore indexes that are throttled.</summary>
+        public bool? IgnoreThrottled
+        {
+            get => Q<bool?>("ignore_throttled");
+            set => Q("ignore_throttled", value);
+        }
+
+        /// <summary>Whether to ignore missing or closed indexes.</summary>
+        public bool? IgnoreUnavailable
+        {
+            get => Q<bool?>("ignore_unavailable");
+            set => Q("ignore_unavailable", value);
         }
     }
 

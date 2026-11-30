@@ -53,7 +53,7 @@ namespace OpenSearch.Client
         public IDictionary<string, long?> PhaseTook { get; internal set; }
 
         [DataMember(Name = "pit_id")]
-        public Id PitId { get; internal set; }
+        public string PitId { get; internal set; }
 
         [DataMember(Name = "processor_results")]
         public IList<IDictionary<string, object>> ProcessorResults { get; internal set; }
