@@ -54,6 +54,16 @@ namespace ApiGenerator.Configuration
         };
 
         /// <summary>
+        /// The URL part to use as the high level method's first argument when no part is on every route,
+        /// for API's where the default choice would change an existing method signature. A null value means no argument.
+        /// </summary>
+        public static readonly Dictionary<string, string> FallbackDescriptorArgument = new()
+        {
+            {"indices.exists_alias", "name"},
+            {"snapshot.status", null},
+        };
+
+        /// <summary>
         /// Scan all OSC source code files for Requests and look for the [MapsApi(filename)] attribute.
         /// The class name minus Request is used as the canonical .NET name for the API.
         /// </summary>
