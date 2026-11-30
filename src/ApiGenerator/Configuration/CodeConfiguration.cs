@@ -54,12 +54,14 @@ namespace ApiGenerator.Configuration
         };
 
         /// <summary>
-        /// The URL part to use as the high level method's first argument when no part is on every route,
+        /// The URL part to use as the high level method's required first argument when no part is on every route,
         /// for API's where the default choice would change an existing method signature. A null value means no argument.
         /// </summary>
         public static readonly Dictionary<string, string> FallbackDescriptorArgument = new()
         {
+            {"indices.close", "index"},
             {"indices.exists_alias", "name"},
+            {"indices.open", "index"},
             {"snapshot.status", null},
         };
 

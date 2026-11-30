@@ -94,8 +94,9 @@ namespace ApiGenerator.Domain.Code.HighLevel.Methods
                     };
                 requiredParts = candidates.Where(p => p != null).Take(1).ToList();
 
-                // Without a partless route the descriptor's parameterless constructor is protected, so pass the part to its constructor.
-                if (!url.Paths.Any(path => path.Parts.Count == 0))
+                // A pinned part keeps its required argument. Without a partless route the descriptor's parameterless
+                // constructor is protected, so the part must go to its constructor too.
+                if (pinned != null || !url.Paths.Any(path => path.Parts.Count == 0))
                     requiredParts = requiredParts.Select(AsRequired).ToList();
             }
             if (!willInferFromDocument)

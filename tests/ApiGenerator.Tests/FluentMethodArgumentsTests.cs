@@ -19,13 +19,25 @@ public class FluentMethodArgumentsTests
     [Fact]
     public void OptionalPart_WithPartlessRoute_IsChainedOnTheDescriptor()
     {
-        var fluent = Fluent("indices.open", "open", "indices",
-            Path("/_open"),
-            Path("/{index}/_open", ("index", "list")));
+        var fluent = Fluent("indices.refresh", "refresh", "indices",
+            Path("/_refresh"),
+            Path("/{index}/_refresh", ("index", "list")));
 
         Assert.Equal("Indices index = null, ", fluent.DescriptorArguments());
         Assert.Null(fluent.SelectorArguments());
         Assert.Equal(".Index(index: index)", fluent.SelectorChainedDefaults());
+    }
+
+    [Fact]
+    public void PinnedPart_WithPartlessRoute_StaysRequired()
+    {
+        var fluent = Fluent("indices.open", "open", "indices",
+            Path("/_open"),
+            Path("/{index}/_open", ("index", "list")));
+
+        Assert.Equal("Indices index, ", fluent.DescriptorArguments());
+        Assert.Equal("index: index", fluent.SelectorArguments());
+        Assert.Null(fluent.SelectorChainedDefaults());
     }
 
     [Fact]
