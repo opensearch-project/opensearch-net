@@ -4,7 +4,7 @@
     "rollForward": "latestFeature",
     "allowPrerelease": false
   },
-  "version": "2.3.0",
-  "doc_current": "2.3",
+  "version": "2.4.0",
+  "doc_current": "2.4",
   "doc_branch": "2.x"
 }
