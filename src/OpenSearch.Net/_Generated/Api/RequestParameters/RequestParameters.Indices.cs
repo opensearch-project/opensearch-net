@@ -1345,6 +1345,22 @@ namespace OpenSearch.Net.Specification.IndicesApi
         }
     }
 
+    /// <summary>Request options for GetTierStatus</summary>
+    public partial class GetTierStatusRequestParameters
+        : RequestParameters<GetTierStatusRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.get_tier_status";
+
+        /// <summary>When <c>true</c>, includes the shards that are relocating (<c>shard_relocation_status</c>) in the response.</summary>
+        public bool? Detailed
+        {
+            get => Q<bool?>("detailed");
+            set => Q("detailed", value);
+        }
+    }
+
     /// <summary>Request options for GetUpgrade <para>https://docs.opensearch.org/latest/</para></summary>
     public partial class GetUpgradeRequestParameters
         : RequestParameters<GetUpgradeRequestParameters>
@@ -1375,6 +1391,57 @@ namespace OpenSearch.Net.Specification.IndicesApi
         {
             get => Q<bool?>("ignore_unavailable");
             set => Q("ignore_unavailable", value);
+        }
+    }
+
+    /// <summary>Request options for ListTierStatus</summary>
+    public partial class ListTierStatusRequestParameters
+        : RequestParameters<ListTierStatusRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.list_tier_status";
+
+        /// <summary>A short version of the <c>Accept</c> header, such as <c>json</c> or <c>yaml</c>.</summary>
+        public CatResponseFormat? Format
+        {
+            get => Q<CatResponseFormat?>("format");
+            set => Q("format", value);
+        }
+
+        /// <summary>A comma-separated list of column names to display.</summary>
+        public string[] Headers
+        {
+            get => Q<string[]>("h");
+            set => Q("h", value);
+        }
+
+        /// <summary>Returns help information.</summary>
+        public bool? Help
+        {
+            get => Q<bool?>("help");
+            set => Q("help", value);
+        }
+
+        /// <summary>A comma-separated list of column names or column aliases to sort by.</summary>
+        public string[] SortByColumns
+        {
+            get => Q<string[]>("s");
+            set => Q("s", value);
+        }
+
+        /// <summary>Lists only the tiering operations that move indexes to this tier. When omitted, lists tiering operations to all tiers.</summary>
+        public IndicesListTierStatusTieringTargetTierFilter? Target
+        {
+            get => Q<IndicesListTierStatusTieringTargetTierFilter?>("target");
+            set => Q("target", value);
+        }
+
+        /// <summary>Enables verbose mode, which displays column headers.</summary>
+        public bool? Verbose
+        {
+            get => Q<bool?>("v");
+            set => Q("v", value);
         }
     }
 
@@ -1888,6 +1955,14 @@ namespace OpenSearch.Net.Specification.IndicesApi
         }
     }
 
+    /// <summary>Request options for Scale</summary>
+    public partial class ScaleRequestParameters : RequestParameters<ScaleRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => true;
+        public override string OperationName => "indices.scale";
+    }
+
     /// <summary>Request options for Segments <para>https://docs.opensearch.org/latest/</para></summary>
     public partial class SegmentsRequestParameters : RequestParameters<SegmentsRequestParameters>
     {
@@ -2251,6 +2326,154 @@ namespace OpenSearch.Net.Specification.IndicesApi
         {
             get => Q<Level?>("level");
             set => Q("level", value);
+        }
+    }
+
+    /// <summary>Request options for SyncedFlush</summary>
+    public partial class SyncedFlushRequestParameters
+        : RequestParameters<SyncedFlushRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.synced_flush";
+
+        /// <summary>Whether to return an error when a wildcard expression or <c>_all</c> resolves only to missing or closed indexes.</summary>
+        public bool? AllowNoIndices
+        {
+            get => Q<bool?>("allow_no_indices");
+            set => Q("allow_no_indices", value);
+        }
+
+        /// <summary>The types of indexes that wildcard expressions can match.</summary>
+        public ExpandWildcards? ExpandWildcards
+        {
+            get => Q<ExpandWildcards?>("expand_wildcards");
+            set => Q("expand_wildcards", value);
+        }
+
+        /// <summary>Whether to ignore indexes that are throttled.</summary>
+        public bool? IgnoreThrottled
+        {
+            get => Q<bool?>("ignore_throttled");
+            set => Q("ignore_throttled", value);
+        }
+
+        /// <summary>Whether to ignore missing or closed indexes.</summary>
+        public bool? IgnoreUnavailable
+        {
+            get => Q<bool?>("ignore_unavailable");
+            set => Q("ignore_unavailable", value);
+        }
+    }
+
+    /// <summary>Request options for TierCancel</summary>
+    public partial class TierCancelRequestParameters
+        : RequestParameters<TierCancelRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.tier_cancel";
+
+        /// <summary>Operation timeout for connection to cluster-manager node.</summary>
+        public TimeSpan ClusterManagerTimeout
+        {
+            get => Q<TimeSpan>("cluster_manager_timeout");
+            set => Q("cluster_manager_timeout", value);
+        }
+
+        /// <summary>Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error.</summary>
+        public TimeSpan Timeout
+        {
+            get => Q<TimeSpan>("timeout");
+            set => Q("timeout", value);
+        }
+    }
+
+    /// <summary>Request options for TierHot</summary>
+    public partial class TierHotRequestParameters : RequestParameters<TierHotRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.tier_hot";
+
+        /// <summary>Operation timeout for connection to cluster-manager node.</summary>
+        public TimeSpan ClusterManagerTimeout
+        {
+            get => Q<TimeSpan>("cluster_manager_timeout");
+            set => Q("cluster_manager_timeout", value);
+        }
+
+        /// <summary>
+        /// Accepted for compatibility but has no effect. Use <c>cluster_manager_timeout</c> to limit how long the request waits for the cluster state
+        /// update.
+        /// </summary>
+        public TimeSpan Timeout
+        {
+            get => Q<TimeSpan>("timeout");
+            set => Q("timeout", value);
+        }
+    }
+
+    /// <summary>Request options for TierWarm</summary>
+    public partial class TierWarmRequestParameters : RequestParameters<TierWarmRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => false;
+        public override string OperationName => "indices.tier_warm";
+
+        /// <summary>
+        /// If <c>false</c>, the request returns an error if any wildcard expression, index alias, or <c>_all</c> value targets only missing or closed
+        /// indexes. This behavior applies even if the request targets other open indexes.
+        /// </summary>
+        public bool? AllowNoIndices
+        {
+            get => Q<bool?>("allow_no_indices");
+            set => Q("allow_no_indices", value);
+        }
+
+        /// <summary>Operation timeout for connection to cluster-manager node.</summary>
+        public TimeSpan ClusterManagerTimeout
+        {
+            get => Q<TimeSpan>("cluster_manager_timeout");
+            set => Q("cluster_manager_timeout", value);
+        }
+
+        /// <summary>Type of index that wildcard patterns can match. Supports comma-separated values, such as <c>open,hidden</c>.</summary>
+        public ExpandWildcards? ExpandWildcards
+        {
+            get => Q<ExpandWildcards?>("expand_wildcards");
+            set => Q("expand_wildcards", value);
+        }
+
+        /// <summary>If <c>true</c>, concrete, expanded or aliased indexes are ignored when frozen.</summary>
+        public bool? IgnoreThrottled
+        {
+            get => Q<bool?>("ignore_throttled");
+            set => Q("ignore_throttled", value);
+        }
+
+        /// <summary>If <c>false</c>, the request returns an error if it targets a missing or closed index.</summary>
+        public bool? IgnoreUnavailable
+        {
+            get => Q<bool?>("ignore_unavailable");
+            set => Q("ignore_unavailable", value);
+        }
+
+        /// <summary>
+        /// Accepted for compatibility but has no effect. Use <c>cluster_manager_timeout</c> to limit how long the request waits for the cluster state
+        /// update.
+        /// </summary>
+        public TimeSpan Timeout
+        {
+            get => Q<TimeSpan>("timeout");
+            set => Q("timeout", value);
+        }
+
+        /// <summary>Accepted but has no effect, because these versions only validate the request.</summary>
+        public bool? WaitForCompletion
+        {
+            get => Q<bool?>("wait_for_completion");
+            set => Q("wait_for_completion", value);
         }
     }
 
