@@ -1,0 +1,69 @@
+<Solution>
+  <Folder Name="/abstractions/">
+    <File Path="abstractions/README.md" />
+  </Folder>
+  <Folder Name="/abstractions/src/">
+    <Project Path="abstractions/src/OpenSearch.OpenSearch.Ephemeral/OpenSearch.OpenSearch.Ephemeral.csproj" />
+    <Project Path="abstractions/src/OpenSearch.OpenSearch.Managed/OpenSearch.OpenSearch.Managed.csproj" />
+    <Project Path="abstractions/src/OpenSearch.OpenSearch.Xunit/OpenSearch.OpenSearch.Xunit.csproj" />
+    <Project Path="abstractions/src/OpenSearch.Stack.ArtifactsApi/OpenSearch.Stack.ArtifactsApi.csproj" />
+  </Folder>
+  <Folder Name="/abstractions/tests/">
+    <Project Path="abstractions/tests/OpenSearch.OpenSearch.EphemeralTests/OpenSearch.OpenSearch.EphemeralTests.csproj" />
+    <Project Path="abstractions/tests/OpenSearch.Stack.ArtifactsApiTests/OpenSearch.Stack.ArtifactsApiTests.csproj" />
+    <Project Path="tests/ApiGenerator.Tests/ApiGenerator.Tests.csproj" />
+  </Folder>
+  <Folder Name="/build/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <Project Path="build/scripts/scripts.fsproj" />
+  </Folder>
+  <Folder Name="/build/RelatedFiles/" />
+  <Folder Name="/build/RelatedFiles/Markdown/">
+    <File Path="admins.md" />
+    <File Path="code_of_conduct.md" />
+    <File Path="compatibility.md" />
+    <File Path="contributing.md" />
+    <File Path="license.txt" />
+    <File Path="maintainers.md" />
+    <File Path="readme.md" />
+    <File Path="releasing.md" />
+    <File Path="security.md" />
+    <File Path="UPGRADING.md" />
+    <File Path="user_guide.md" />
+  </Folder>
+  <Folder Name="/build/RelatedFiles/Root/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="dotnet-tools.json" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Samples/Samples.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/_PublishArtifacts.Build.props" />
+    <Project Path="src/ApiGenerator/ApiGenerator.csproj" />
+    <Project Path="src/OpenSearch.Client.JsonNetSerializer/OpenSearch.Client.JsonNetSerializer.csproj" />
+    <Project Path="src/OpenSearch.Client/OpenSearch.Client.csproj" />
+    <Project Path="src/OpenSearch.Net.Auth.AwsSigV4/OpenSearch.Net.Auth.AwsSigV4.csproj" />
+    <Project Path="src/OpenSearch.Net.VirtualizedCluster/OpenSearch.Net.VirtualizedCluster.csproj" />
+    <Project Path="src/OpenSearch.Net/OpenSearch.Net.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/.runsettings" />
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Tests.Auth.AwsSigV4/Tests.Auth.AwsSigV4.csproj" />
+    <Project Path="tests/Tests.ClusterLauncher/Tests.ClusterLauncher.csproj" />
+    <Project Path="tests/Tests.Configuration/Tests.Configuration.csproj" />
+    <Project Path="tests/Tests.Core/Tests.Core.csproj" />
+    <Project Path="tests/Tests.Domain/Tests.Domain.csproj" />
+    <Project Path="tests/Tests.OpenSearch.Client/Tests.OpenSearch.Client.csproj" />
+    <Project Path="tests/Tests.OpenSearch.Net/Tests.OpenSearch.Net.csproj" />
+    <Project Path="tests/Tests.Reproduce/Tests.Reproduce.csproj" />
+    <Project Path="tests/Tests.ScratchPad/Tests.ScratchPad.csproj" />
+    <Project Path="tests/Tests.YamlRunner/Tests.YamlRunner.fsproj" />
+    <Project Path="tests/Tests/Tests.csproj" />
+  </Folder>
+</Solution>

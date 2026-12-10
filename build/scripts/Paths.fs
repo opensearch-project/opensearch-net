@@ -52,7 +52,7 @@ module Paths =
     let NugetOutput = sprintf "%s" BuildOutput
     let SourceFolder = "src"
     
-    let Solution = "OpenSearch.sln"
+    let Solution = "OpenSearch.slnx"
     
     let Keys(keyFile) = sprintf "%s/%s" KeysFolder keyFile
     let Source(folder) = sprintf "%s/%s" SourceFolder folder
