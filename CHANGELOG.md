@@ -4,7 +4,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased]
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
-- Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1019](https://github.com/opensearch-project/opensearch-net/issues/1019))
+- Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
 ### Added
 ### Removed
 ### Fixed
