@@ -7,6 +7,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 ### Removed
 ### Fixed
+- Temporarily skipped four unreleased OpenSearch YAML integration tests for `indices.describe_settings` until the API is available in the generated client (PR link pending).
 ### Dependencies
 
 ## [2.4.0]
