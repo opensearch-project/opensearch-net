@@ -99,7 +99,7 @@ public class GitHubIssue5363
 
         var response = await client.IndexAsync<BytesResponse>("test-index", PostData.Serializable(person));
 
-        var completedCall = Assert.Single(completedCalls, entry => ReferenceEquals(entry.Call, response.ApiCall));
-        Assert.True(completedCall.AuditEventEnded);
+        var (_, auditEventEnded) = Assert.Single(completedCalls, entry => ReferenceEquals(entry.Call, response.ApiCall));
+        Assert.True(auditEventEnded);
     }
 }
