@@ -212,7 +212,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/close-index/">https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</a>
         /// </summary>
         CloseIndexResponse Close(
-            Indices index,
+            Indices index = null,
             Func<CloseIndexDescriptor, ICloseIndexRequest> selector = null
         );
 
@@ -222,7 +222,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/close-index/">https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</a>
         /// </summary>
         Task<CloseIndexResponse> CloseAsync(
-            Indices index,
+            Indices index = null,
             Func<CloseIndexDescriptor, ICloseIndexRequest> selector = null,
             CancellationToken ct = default
         );
@@ -488,7 +488,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/">https://docs.opensearch.org/latest/</a>
         /// </summary>
         ExistsResponse AliasExists(
-            Names name,
+            Indices index = null,
             Func<AliasExistsDescriptor, IAliasExistsRequest> selector = null
         );
 
@@ -498,7 +498,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/">https://docs.opensearch.org/latest/</a>
         /// </summary>
         Task<ExistsResponse> AliasExistsAsync(
-            Names name,
+            Indices index = null,
             Func<AliasExistsDescriptor, IAliasExistsRequest> selector = null,
             CancellationToken ct = default
         );
@@ -954,7 +954,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/open-index/">https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</a>
         /// </summary>
         OpenIndexResponse Open(
-            Indices index,
+            Indices index = null,
             Func<OpenIndexDescriptor, IOpenIndexRequest> selector = null
         );
 
@@ -964,7 +964,7 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/open-index/">https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</a>
         /// </summary>
         Task<OpenIndexResponse> OpenAsync(
-            Indices index,
+            Indices index = null,
             Func<OpenIndexDescriptor, IOpenIndexRequest> selector = null,
             CancellationToken ct = default
         );
@@ -1693,9 +1693,9 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/close-index/">https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</a>
         /// </summary>
         public CloseIndexResponse Close(
-            Indices index,
+            Indices index = null,
             Func<CloseIndexDescriptor, ICloseIndexRequest> selector = null
-        ) => Close(selector.InvokeOrDefault(new CloseIndexDescriptor(index: index)));
+        ) => Close(selector.InvokeOrDefault(new CloseIndexDescriptor().Index(index: index)));
 
         /// <summary>
         /// <c>POST</c> request to the <c>indices.close</c> API, read more about this API online:
@@ -1703,10 +1703,14 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/close-index/">https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</a>
         /// </summary>
         public Task<CloseIndexResponse> CloseAsync(
-            Indices index,
+            Indices index = null,
             Func<CloseIndexDescriptor, ICloseIndexRequest> selector = null,
             CancellationToken ct = default
-        ) => CloseAsync(selector.InvokeOrDefault(new CloseIndexDescriptor(index: index)), ct);
+        ) =>
+            CloseAsync(
+                selector.InvokeOrDefault(new CloseIndexDescriptor().Index(index: index)),
+                ct
+            );
 
         /// <summary>
         /// <c>POST</c> request to the <c>indices.close</c> API, read more about this API online:
@@ -2035,9 +2039,9 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/">https://docs.opensearch.org/latest/</a>
         /// </summary>
         public ExistsResponse AliasExists(
-            Names name,
+            Indices index = null,
             Func<AliasExistsDescriptor, IAliasExistsRequest> selector = null
-        ) => AliasExists(selector.InvokeOrDefault(new AliasExistsDescriptor(name: name)));
+        ) => AliasExists(selector.InvokeOrDefault(new AliasExistsDescriptor().Index(index: index)));
 
         /// <summary>
         /// <c>HEAD</c> request to the <c>indices.exists_alias</c> API, read more about this API online:
@@ -2045,10 +2049,14 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/">https://docs.opensearch.org/latest/</a>
         /// </summary>
         public Task<ExistsResponse> AliasExistsAsync(
-            Names name,
+            Indices index = null,
             Func<AliasExistsDescriptor, IAliasExistsRequest> selector = null,
             CancellationToken ct = default
-        ) => AliasExistsAsync(selector.InvokeOrDefault(new AliasExistsDescriptor(name: name)), ct);
+        ) =>
+            AliasExistsAsync(
+                selector.InvokeOrDefault(new AliasExistsDescriptor().Index(index: index)),
+                ct
+            );
 
         /// <summary>
         /// <c>HEAD</c> request to the <c>indices.exists_alias</c> API, read more about this API online:
@@ -2648,9 +2656,9 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/open-index/">https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</a>
         /// </summary>
         public OpenIndexResponse Open(
-            Indices index,
+            Indices index = null,
             Func<OpenIndexDescriptor, IOpenIndexRequest> selector = null
-        ) => Open(selector.InvokeOrDefault(new OpenIndexDescriptor(index: index)));
+        ) => Open(selector.InvokeOrDefault(new OpenIndexDescriptor().Index(index: index)));
 
         /// <summary>
         /// <c>POST</c> request to the <c>indices.open</c> API, read more about this API online:
@@ -2658,10 +2666,10 @@ namespace OpenSearch.Client.Specification.IndicesApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/index-apis/open-index/">https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</a>
         /// </summary>
         public Task<OpenIndexResponse> OpenAsync(
-            Indices index,
+            Indices index = null,
             Func<OpenIndexDescriptor, IOpenIndexRequest> selector = null,
             CancellationToken ct = default
-        ) => OpenAsync(selector.InvokeOrDefault(new OpenIndexDescriptor(index: index)), ct);
+        ) => OpenAsync(selector.InvokeOrDefault(new OpenIndexDescriptor().Index(index: index)), ct);
 
         /// <summary>
         /// <c>POST</c> request to the <c>indices.open</c> API, read more about this API online:

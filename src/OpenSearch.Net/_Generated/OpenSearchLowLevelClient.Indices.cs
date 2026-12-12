@@ -269,6 +269,24 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>POST on /_close <para>https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</para></summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        public TResponse CloseForAll<TResponse>(
+            CloseIndexRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(POST, "_close", null, RequestParams(requestParameters));
+
+        /// <summary>POST on /_close <para>https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</para></summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [MapsApi("indices.close", "")]
+        public Task<TResponse> CloseForAllAsync<TResponse>(
+            CloseIndexRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(POST, "_close", ctx, null, RequestParams(requestParameters));
+
         /// <summary>POST on /{index}/_close <para>https://docs.opensearch.org/latest/api-reference/index-apis/close-index/</para></summary>
         /// <param name="index">A comma-separated list or wildcard expression of index names used to limit the request.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
@@ -635,6 +653,39 @@ namespace OpenSearch.Net.Specification.IndicesApi
             DoRequestAsync<TResponse>(
                 HEAD,
                 Url($"{index:index}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>HEAD on /{index}/_alias <para>https://docs.opensearch.org/latest/</para></summary>
+        /// <param name="index">A comma-separated list of data streams or indexes used to limit the request. Supports wildcards (&lt;c&gt;*&lt;/c&gt;). To target all data streams and indexes, omit this parameter or use &lt;c&gt;*&lt;/c&gt; or &lt;c&gt;_all&lt;/c&gt;.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        public TResponse AliasExists<TResponse>(
+            string index,
+            AliasExistsRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                HEAD,
+                Url($"{index:index}/_alias"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>HEAD on /{index}/_alias <para>https://docs.opensearch.org/latest/</para></summary>
+        /// <param name="index">A comma-separated list of data streams or indexes used to limit the request. Supports wildcards (&lt;c&gt;*&lt;/c&gt;). To target all data streams and indexes, omit this parameter or use &lt;c&gt;*&lt;/c&gt; or &lt;c&gt;_all&lt;/c&gt;.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [MapsApi("indices.exists_alias", "index")]
+        public Task<TResponse> AliasExistsAsync<TResponse>(
+            string index,
+            AliasExistsRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                HEAD,
+                Url($"{index:index}/_alias"),
                 ctx,
                 null,
                 RequestParams(requestParameters)
@@ -1328,7 +1379,7 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 RequestParams(requestParameters)
             );
 
-        /// <summary>GET on /{index}/_settings/{name} <para>https://docs.opensearch.org/latest/api-reference/index-apis/get-settings/</para></summary>
+        /// <summary>GET on /{index}/_setting/{name} <para>https://docs.opensearch.org/latest/api-reference/index-apis/get-settings/</para></summary>
         /// <param name="index">A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (&lt;c&gt;*&lt;/c&gt;). To target all data streams and indexes, omit this parameter or use &lt;c&gt;*&lt;/c&gt; or &lt;c&gt;_all&lt;/c&gt;.</param>
         /// <param name="name">A comma-separated list or wildcard expression of settings to retrieve.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
@@ -1340,12 +1391,12 @@ namespace OpenSearch.Net.Specification.IndicesApi
             where TResponse : class, IOpenSearchResponse, new() =>
             DoRequest<TResponse>(
                 GET,
-                Url($"{index:index}/_settings/{name:name}"),
+                Url($"{index:index}/_setting/{name:name}"),
                 null,
                 RequestParams(requestParameters)
             );
 
-        /// <summary>GET on /{index}/_settings/{name} <para>https://docs.opensearch.org/latest/api-reference/index-apis/get-settings/</para></summary>
+        /// <summary>GET on /{index}/_setting/{name} <para>https://docs.opensearch.org/latest/api-reference/index-apis/get-settings/</para></summary>
         /// <param name="index">A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (&lt;c&gt;*&lt;/c&gt;). To target all data streams and indexes, omit this parameter or use &lt;c&gt;*&lt;/c&gt; or &lt;c&gt;_all&lt;/c&gt;.</param>
         /// <param name="name">A comma-separated list or wildcard expression of settings to retrieve.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
@@ -1359,7 +1410,7 @@ namespace OpenSearch.Net.Specification.IndicesApi
             where TResponse : class, IOpenSearchResponse, new() =>
             DoRequestAsync<TResponse>(
                 GET,
-                Url($"{index:index}/_settings/{name:name}"),
+                Url($"{index:index}/_setting/{name:name}"),
                 ctx,
                 null,
                 RequestParams(requestParameters)
@@ -1455,6 +1506,41 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>GET on /{index}/_tier</summary>
+        /// <param name="index">The name of the index.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse GetTierStatus<TResponse>(
+            string index,
+            GetTierStatusRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"{index:index}/_tier"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /{index}/_tier</summary>
+        /// <param name="index">The name of the index.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("indices.get_tier_status", "index")]
+        public Task<TResponse> GetTierStatusAsync<TResponse>(
+            string index,
+            GetTierStatusRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"{index:index}/_tier"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>GET on /_upgrade <para>https://docs.opensearch.org/latest/</para></summary>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
         [Obsolete("Deprecated in version 1.0.0: ")]
@@ -1510,6 +1596,32 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>GET on /_tier/all</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse ListTierStatusForAll<TResponse>(
+            ListTierStatusRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(GET, "_tier/all", null, RequestParams(requestParameters));
+
+        /// <summary>GET on /_tier/all</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("indices.list_tier_status", "")]
+        public Task<TResponse> ListTierStatusForAllAsync<TResponse>(
+            ListTierStatusRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                "_tier/all",
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>POST on /_data_stream/_modify <para>https://docs.opensearch.org/latest/im-plugin/data-streams/</para></summary>
         /// <param name="body">The data stream modify actions.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
@@ -1544,6 +1656,22 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 body,
                 RequestParams(requestParameters)
             );
+
+        /// <summary>POST on /_open <para>https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</para></summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        public TResponse OpenForAll<TResponse>(OpenIndexRequestParameters requestParameters = null)
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(POST, "_open", null, RequestParams(requestParameters));
+
+        /// <summary>POST on /_open <para>https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</para></summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [MapsApi("indices.open", "")]
+        public Task<TResponse> OpenForAllAsync<TResponse>(
+            OpenIndexRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(POST, "_open", ctx, null, RequestParams(requestParameters));
 
         /// <summary>POST on /{index}/_open <para>https://docs.opensearch.org/latest/api-reference/index-apis/open-index/</para></summary>
         /// <param name="index">A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (&lt;c&gt;*&lt;/c&gt;). By default, you must explicitly name the indexes you using to limit the request. To limit a request using &lt;c&gt;_all&lt;/c&gt;, &lt;c&gt;*&lt;/c&gt;, or other wildcard expressions, change the &lt;c&gt;action.destructive_requires_name&lt;/c&gt; setting to false. You can update this setting in the &lt;c&gt;opensearch.yml&lt;/c&gt; file or using the cluster update settings API.</param>
@@ -2114,6 +2242,45 @@ namespace OpenSearch.Net.Specification.IndicesApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>POST on /{index}/_scale</summary>
+        /// <param name="index">The name of the index to scale.</param>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.0.0 or greater.</remarks>
+        public TResponse Scale<TResponse>(
+            string index,
+            PostData body,
+            ScaleRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"{index:index}/_scale"),
+                body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_scale</summary>
+        /// <param name="index">The name of the index to scale.</param>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.0.0 or greater.</remarks>
+        [MapsApi("indices.scale", "index, body")]
+        public Task<TResponse> ScaleAsync<TResponse>(
+            string index,
+            PostData body,
+            ScaleRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"{index:index}/_scale"),
+                ctx,
+                body,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>GET on /_segments <para>https://docs.opensearch.org/latest/</para></summary>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
         public TResponse SegmentsForAll<TResponse>(
@@ -2533,6 +2700,172 @@ namespace OpenSearch.Net.Specification.IndicesApi
             DoRequestAsync<TResponse>(
                 GET,
                 Url($"_stats/{metric:metric}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_flush/synced</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete("Deprecated in version 2.0.0: ")]
+        public TResponse SyncedFlushForAll<TResponse>(
+            SyncedFlushRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(POST, "_flush/synced", null, RequestParams(requestParameters));
+
+        /// <summary>POST on /_flush/synced</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete("Deprecated in version 2.0.0: ")]
+        [MapsApi("indices.synced_flush", "")]
+        public Task<TResponse> SyncedFlushForAllAsync<TResponse>(
+            SyncedFlushRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                "_flush/synced",
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_flush/synced</summary>
+        /// <param name="index">A comma-separated list of data streams, indexes, and aliases to flush. Supports wildcards.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete("Deprecated in version 2.0.0: ")]
+        public TResponse SyncedFlush<TResponse>(
+            string index,
+            SyncedFlushRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"{index:index}/_flush/synced"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_flush/synced</summary>
+        /// <param name="index">A comma-separated list of data streams, indexes, and aliases to flush. Supports wildcards.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete("Deprecated in version 2.0.0: ")]
+        [MapsApi("indices.synced_flush", "index")]
+        public Task<TResponse> SyncedFlushAsync<TResponse>(
+            string index,
+            SyncedFlushRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"{index:index}/_flush/synced"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_tier/_cancel/{index}</summary>
+        /// <param name="index">The name of the index whose tiering operation to cancel.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse TierCancel<TResponse>(
+            string index,
+            TierCancelRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"_tier/_cancel/{index:index}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_tier/_cancel/{index}</summary>
+        /// <param name="index">The name of the index whose tiering operation to cancel.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("indices.tier_cancel", "index")]
+        public Task<TResponse> TierCancelAsync<TResponse>(
+            string index,
+            TierCancelRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"_tier/_cancel/{index:index}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_tier/hot</summary>
+        /// <param name="index">The name of the index to move to the hot tier.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse TierHot<TResponse>(
+            string index,
+            TierHotRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"{index:index}/_tier/hot"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_tier/hot</summary>
+        /// <param name="index">The name of the index to move to the hot tier.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("indices.tier_hot", "index")]
+        public Task<TResponse> TierHotAsync<TResponse>(
+            string index,
+            TierHotRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"{index:index}/_tier/hot"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_tier/warm</summary>
+        /// <param name="index">A comma-separated list or wildcard expression of index names to move to the warm tier. Starting with version 3.7, exactly one index name is accepted.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.16.0 or greater.</remarks>
+        public TResponse TierWarm<TResponse>(
+            string index,
+            TierWarmRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"{index:index}/_tier/warm"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /{index}/_tier/warm</summary>
+        /// <param name="index">A comma-separated list or wildcard expression of index names to move to the warm tier. Starting with version 3.7, exactly one index name is accepted.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.16.0 or greater.</remarks>
+        [MapsApi("indices.tier_warm", "index")]
+        public Task<TResponse> TierWarmAsync<TResponse>(
+            string index,
+            TierWarmRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"{index:index}/_tier/warm"),
                 ctx,
                 null,
                 RequestParams(requestParameters)
