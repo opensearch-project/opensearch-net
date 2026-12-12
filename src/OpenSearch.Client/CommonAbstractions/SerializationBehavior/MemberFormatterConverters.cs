@@ -81,6 +81,7 @@ namespace OpenSearch.Client
 				// converter with the FORMATTER's element type T (SingleOrEnumerableFormatter<T>), not the member type.
 				{ typeof(SingleOrEnumerableFormatter<>), (ft, _, __) => MakeSingle(typeof(SingleOrEnumerableConverter<>), ft) },
                 { typeof(SerializeAsSingleFormatter<>), (ft, _, __) => MakeSingle(typeof(SerializeAsSingleConverter<>), ft) },
+                { typeof(CollapseInnerHitsFormatter), (_, __, ___) => new CollapseInnerHitsConverter() },
             };
 
         // Closes the open-generic single-or-enumerable converter with the formatter's element type argument.

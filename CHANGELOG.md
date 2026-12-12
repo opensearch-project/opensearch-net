@@ -5,6 +5,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
 ### Added
+- Added support for multiple inner hits in field collapse.
 ### Removed
 ### Fixed
 - Temporarily skipped four unreleased OpenSearch YAML integration tests for `indices.describe_settings` until the API is available in the generated client ([#1138](https://github.com/opensearch-project/opensearch-net/pull/1138))
