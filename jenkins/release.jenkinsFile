@@ -10,7 +10,7 @@ standardReleasePipelineWithGenericTrigger(
         publishToNuget(
             repository: 'https://github.com/opensearch-project/opensearch-net',
             tag: "$tag",
-            solutionFilePath: 'OpenSearch.sln',
+            solutionFilePath: 'OpenSearch.slnx',
             apiKeyCredentialId: 'jenkins-opensearch-net-api-key'
         )
     }
