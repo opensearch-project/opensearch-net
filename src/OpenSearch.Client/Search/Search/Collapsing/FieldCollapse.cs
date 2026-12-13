@@ -27,8 +27,11 @@
 */
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.Serialization;
+using OpenSearch.Net.Utf8Json;
 
 namespace OpenSearch.Client
 {
@@ -50,9 +53,10 @@ namespace OpenSearch.Client
         Field Field { get; set; }
 
         /// <summary>
-        /// It is also possible to expand each collapsed top hits with the `inner_hits` option.
+        /// A single inner hit definition. Setting this replaces any existing inner hit definitions.
         /// </summary>
         [DataMember(Name = "inner_hits")]
+        [JsonFormatter(typeof(CollapseInnerHitsFormatter))]
         IInnerHits InnerHits { get; set; }
 
         /// <summary>
@@ -74,6 +78,16 @@ namespace OpenSearch.Client
 
         /// <inheritdoc cref="IFieldCollapse.InnerHits" />
         public IInnerHits InnerHits { get; set; }
+
+        /// <summary>
+        /// The inner hit definitions sent as an array. Setting this replaces any existing inner hit definition.
+        /// </summary>
+        [IgnoreDataMember]
+        public IReadOnlyCollection<IInnerHits> InnerHitsDefinitions
+        {
+            get => (InnerHits as CollapseInnerHits)?.Definitions;
+            set => InnerHits = value == null ? null : new CollapseInnerHits(value);
+        }
 
         /// <inheritdoc cref="IFieldCollapse.MaxConcurrentGroupSearches" />
         public int? MaxConcurrentGroupSearches { get; set; }
@@ -100,5 +114,12 @@ namespace OpenSearch.Client
         /// <inheritdoc cref="IFieldCollapse.InnerHits" />
         public FieldCollapseDescriptor<T> InnerHits(Func<InnerHitsDescriptor<T>, IInnerHits> selector = null) =>
             Assign(selector.InvokeOrDefault(new InnerHitsDescriptor<T>()), (a, v) => a.InnerHits = v);
+
+        /// <summary>
+        /// Sets multiple inner hit definitions using a separate descriptor for each definition.
+        /// </summary>
+        public FieldCollapseDescriptor<T> InnerHitsMany(params Func<InnerHitsDescriptor<T>, IInnerHits>[] selectors) =>
+            Assign(selectors?.Select(selector => selector(new InnerHitsDescriptor<T>())).ToArray(),
+                (a, v) => a.InnerHits = v == null ? null : new CollapseInnerHits(v));
     }
 }

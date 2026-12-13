@@ -27,9 +27,14 @@
 */
 
 using System;
+using System.IO;
+using System.Text;
+using System.Text.Json;
 using FluentAssertions;
 using OpenSearch.Client;
+using OpenSearch.Net;
 using OpenSearch.OpenSearch.Xunit.XunitPlumbing;
+using Tests.Core.Client;
 using Tests.Core.Extensions;
 using Tests.Core.ManagedOpenSearch.Clusters;
 using Tests.Core.ManagedOpenSearch.NodeSeeders;
@@ -39,6 +44,124 @@ using static OpenSearch.Client.Infer;
 
 namespace Tests.Search.Search.Collapsing
 {
+    public class FieldCollapseSerializationTests
+    {
+        private static IOpenSearchSerializer Serializer => TestClient.Default.RequestResponseSerializer;
+
+        [U]
+        public void MultipleInnerHitsSerializeAsAnArray()
+        {
+            var fluent = new SearchDescriptor<Project>().Collapse(c => c
+                .Field(p => p.State)
+                .InnerHitsMany(i => i.Name("first").Size(1), i => i.Name("second").Size(2)));
+
+            var initializer = new SearchRequest<Project>
+            {
+                Collapse = new FieldCollapse
+                {
+                    Field = Field<Project>(p => p.State),
+                    InnerHitsDefinitions = new IInnerHits[]
+                    {
+                        new InnerHits { Name = "first", Size = 1 },
+                        new InnerHits { Name = "second", Size = 2 }
+                    }
+                }
+            };
+
+            AssertMultipleInnerHitsJson(fluent);
+            AssertMultipleInnerHitsJson(initializer);
+        }
+
+        [U]
+        public void MultipleInnerHitsDeserializeFromAnArray()
+        {
+            var request = DeserializeSearch("{\"collapse\":{\"field\":\"state\",\"inner_hits\":[{\"name\":\"first\",\"size\":1},{\"name\":\"second\",\"size\":2}]}}");
+
+            var definitions = request.Collapse.Should().BeOfType<FieldCollapse>().Subject.InnerHitsDefinitions;
+            definitions.Should().SatisfyRespectively(
+                first => { first.Name.Should().Be("first"); first.Size.Should().Be(1); },
+                second => { second.Name.Should().Be("second"); second.Size.Should().Be(2); });
+        }
+
+        [U]
+        public void SingleInnerHitSerializesAsAnObject()
+        {
+            var fluent = new SearchDescriptor<Project>().Collapse(c => c
+                .Field(p => p.State)
+                .InnerHits(i => i.Name("single").Size(1)));
+
+            var initializer = new SearchRequest<Project>
+            {
+                Collapse = new FieldCollapse
+                {
+                    Field = Field<Project>(p => p.State),
+                    InnerHits = new InnerHits { Name = "single", Size = 1 }
+                }
+            };
+
+            foreach (var request in new ISearchRequest[] { fluent, initializer })
+            {
+                using var json = JsonDocument.Parse(Serializer.SerializeToString(request));
+                var innerHit = json.RootElement.GetProperty("collapse").GetProperty("inner_hits");
+                innerHit.GetProperty("name").GetString().Should().Be("single");
+                innerHit.GetProperty("size").GetInt32().Should().Be(1);
+            }
+        }
+
+        [U]
+        public void SingleInnerHitDeserializesFromAnObject()
+        {
+            var request = DeserializeSearch("{\"collapse\":{\"field\":\"state\",\"inner_hits\":{\"name\":\"single\",\"size\":1}}}");
+
+            request.Collapse.InnerHits.Name.Should().Be("single");
+            request.Collapse.InnerHits.Size.Should().Be(1);
+        }
+
+        [U]
+        public void CustomFieldCollapseSerializesItsSingleInnerHit()
+        {
+            var request = new SearchRequest<Project>
+            {
+                Collapse = new CustomFieldCollapse
+                {
+                    Field = "state",
+                    InnerHits = new InnerHits { Name = "custom", Size = 2 }
+                }
+            };
+
+            using var json = JsonDocument.Parse(Serializer.SerializeToString<ISearchRequest>(request));
+            var innerHit = json.RootElement.GetProperty("collapse").GetProperty("inner_hits");
+            innerHit.GetProperty("name").GetString().Should().Be("custom");
+            innerHit.GetProperty("size").GetInt32().Should().Be(2);
+        }
+
+        private sealed class CustomFieldCollapse : IFieldCollapse
+        {
+            public Field Field { get; set; }
+            public IInnerHits InnerHits { get; set; }
+            public int? MaxConcurrentGroupSearches { get; set; }
+        }
+
+        private static SearchRequest DeserializeSearch(string json)
+        {
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+            return Serializer.Deserialize<SearchRequest>(stream);
+        }
+
+        private static void AssertMultipleInnerHitsJson(ISearchRequest request)
+        {
+            using var json = JsonDocument.Parse(Serializer.SerializeToString(request));
+            var collapse = json.RootElement.GetProperty("collapse");
+            collapse.GetProperty("field").GetString().Should().Be("state");
+            var innerHits = collapse.GetProperty("inner_hits");
+            innerHits.GetArrayLength().Should().Be(2);
+            innerHits[0].GetProperty("name").GetString().Should().Be("first");
+            innerHits[0].GetProperty("size").GetInt32().Should().Be(1);
+            innerHits[1].GetProperty("name").GetString().Should().Be("second");
+            innerHits[1].GetProperty("size").GetInt32().Should().Be(2);
+        }
+    }
+
     public class FieldCollapseUsageTests : SearchUsageTestBase
     {
         public FieldCollapseUsageTests(ReadOnlyCluster cluster, EndpointUsage usage) : base(cluster, usage) { }
