@@ -27,13 +27,11 @@
 
 module Tests.YamlRunner.Skips
 
-type SkipSection = All | Section of string | Sections of string list
+type SkipSection = All | AllExcept of string | Section of string | Sections of string list
 
 type SkipFile = SkipFile of string
 
 let SkipList = dict<SkipFile,SkipSection> [
-    SkipFile "index/91_flat_object_null_value.yml", Section "Supported queries"
-    
     // Incorrectly being run due to OpenSearch 1.x/2.x being numerically <7.2.0, but feature-wise >7.10
     SkipFile "cat.indices/10_basic.yml", Section "Test cat indices output for closed index (pre 7.2.0)"
     SkipFile "cluster.health/10_basic.yml", Section "cluster health with closed index (pre 7.2.0)"
@@ -56,8 +54,8 @@ let SkipList = dict<SkipFile,SkipSection> [
     SkipFile "nodes.reload_secure_settings/10_basic.yml", Section "node_reload_secure_settings test wrong password"
     
     // TODO: Better support parsing and asserting unsigned longs (hitting long vs double precision issues)
-    SkipFile "search.aggregation/20_terms.yml", Sections [ "Unsigned Long test"; "Unmapped strings"; "Unmapped unsigned longs" ]
-    SkipFile "search.aggregation/230_composite_unsigned.yml", All
+    SkipFile "search.aggregation/20_terms.yml", Sections [ "Unsigned Long test"; "Unmapped unsigned longs" ]
+    SkipFile "search.aggregation/230_composite_unsigned.yml", AllExcept "Terms source from sorted"
     SkipFile "search.aggregation/270_median_absolute_deviation_metric_unsigned.yml", All
     SkipFile "search.aggregation/370_multi_terms.yml", Section "Unsigned Long test"
     SkipFile "search.aggregation/410_nested_aggs.yml", Section "Supported queries"
@@ -67,8 +65,6 @@ let SkipList = dict<SkipFile,SkipSection> [
     // YAML parse error: colon in plain scalar value
     SkipFile "search/240_date_nanos.yml", All
     
-    SkipFile "search_shards/20_slice.yml", Section "Search shards with slice specified in body"
-
     // TODO: support wlm stats
     SkipFile "wlm_stats/10_basic.yml", All
 ]

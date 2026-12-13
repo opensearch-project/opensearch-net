@@ -151,6 +151,7 @@ type TestRunner(client:IOpenSearchLowLevelClient, version: string, suite: string
                     let (sectionHeader, _) = suite
                     match s with
                     | All -> []
+                    | AllExcept s when s <> sectionHeader -> []
                     | Section s when s = sectionHeader -> []
                     | Sections s when s |> List.exists (fun s -> s = sectionHeader) -> []
                     | _ -> runTests()
