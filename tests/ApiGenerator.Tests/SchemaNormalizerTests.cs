@@ -1003,7 +1003,7 @@ public class SchemaNormalizerTests
     {
         // Walk up from test assembly to find the repo root
         var dir = AppContext.BaseDirectory;
-        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir, "OpenSearch.sln")))
+        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir, "OpenSearch.slnx")))
             dir = System.IO.Path.GetDirectoryName(dir);
         return dir ?? throw new InvalidOperationException("Could not find repo root");
     }

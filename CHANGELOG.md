@@ -4,12 +4,24 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased]
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
+- Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
+### Added
+### Removed
+### Fixed
+- Temporarily skipped four unreleased OpenSearch YAML integration tests for `indices.describe_settings` until the API is available in the generated client ([#1138](https://github.com/opensearch-project/opensearch-net/pull/1138))
+### Dependencies
+- Bumps `YamlDotNet` from 16.3.0 to 18.1.1 to address CVE-2026-142212 ([#1136](https://github.com/opensearch-project/opensearch-net/pull/1136))
+
+## [2.4.0]
+### ⚠️ Breaking Changes ⚠️
+### Changed
 - Moved NuGet package versions to a central `Directory.Packages.props` using Central Package Management, so each project no longer pins its own package versions ([#1091](https://github.com/opensearch-project/opensearch-net/pull/1091))
 ### Added
 - Added a `.NET format` GitHub Actions workflow that runs `dotnet format --verify-no-changes` on pushes and pull requests to `main`
 - Added `HttpConnection.CreateDefaultSocketsHttpHandler(settings)` to build a `SocketsHttpHandler` from connection settings, for use as the primary handler of an `HttpClient` passed to `HttpConnection(Func<RequestData, HttpClient>)` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
 - Added `HttpConnection.CreateDefaultHttpMessageHandler(settings)` to build the default `HttpMessageHandler` for connection settings, returning `SocketsHttpHandler` on .NET Core 2.1+ and `HttpClientHandler` otherwise. The default `HttpConnection` still uses `HttpClientHandler` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
 - Added code generation of request bodies that are a `oneOf` with a `discriminator`, with one generated type per variant ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
+- Added the `security.create_action_groups` and `security.create_role_mappings` low-level APIs (`CreateActionGroups`, `CreateRoleMappings`), from the latest OpenSearch API specification ([#1090](https://github.com/opensearch-project/opensearch-net/pull/1090))
 ### Removed
 ### Fixed
 - Fixed the code generator emitting duplicate low-level client overloads by merging paths that share a signature into one method with optional path parts ([#1121](https://github.com/opensearch-project/opensearch-net/pull/1121))
@@ -19,7 +31,14 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed the code generator changing high-level method signatures when a new route leaves no path part on every route of an API ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
 - Fixed the code generator choosing an alias path such as `/{index}/_setting/{name}` over the path that has the same parts ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
 ### Dependencies
-- Bumps `AWSSDK.Core` from 4.0.102.18 to 4.1.1.2, except on `net8.0` where `OpenSearch.Net.Auth.AwsSigV4` stays on 4.0.102.18
+- Bumps `FSharp.Core` from 10.1.401 to 11.0.101 ([#1094](https://github.com/opensearch-project/opensearch-net/pull/1094), [#1107](https://github.com/opensearch-project/opensearch-net/pull/1107))
+- Bumps `JetBrains.Annotations` from 2024.3.0 to 2026.2.0 ([#1086](https://github.com/opensearch-project/opensearch-net/pull/1086))
+- Bumps `Markdig` from 0.41.3 to 1.6.0 ([#1098](https://github.com/opensearch-project/opensearch-net/pull/1098))
+- Bumps `JunitXml.TestLogger` from 6.1.0 to 8.1.0 ([#1097](https://github.com/opensearch-project/opensearch-net/pull/1097))
+- Bumps `Microsoft.Extensions.Caching.Memory` from 8.0.1 to 11.0.0 ([#1114](https://github.com/opensearch-project/opensearch-net/pull/1114))
+- Bumps `Microsoft.NET.Test.Sdk` from 17.14.1 to 18.12.0 ([#1118](https://github.com/opensearch-project/opensearch-net/pull/1118))
+- Bumps `CSharpier.Core` from 1.3.0 to 1.4.1 ([#1117](https://github.com/opensearch-project/opensearch-net/pull/1117))
+- Bumps `AWSSDK.Core` from 4.0.102 to 4.1.1.2, except on `net8.0` where `OpenSearch.Net.Auth.AwsSigV4` stays on 4.0.102.18 ([#1096](https://github.com/opensearch-project/opensearch-net/pull/1096), [#1120](https://github.com/opensearch-project/opensearch-net/pull/1120))
 
 ## [2.3.0]
 ### ⚠️ Breaking Changes ⚠️

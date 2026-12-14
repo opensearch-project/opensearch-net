@@ -38,6 +38,14 @@ let SkipList = dict<SkipFile,SkipSection> [
     SkipFile "cat.indices/10_basic.yml", Section "Test cat indices output for closed index (pre 7.2.0)"
     SkipFile "cluster.health/10_basic.yml", Section "cluster health with closed index (pre 7.2.0)"
 
+    // TODO: Remove once the low-level client includes the API from opensearch-api-specification#1373.
+    SkipFile "indices.describe_settings/10_basic.yml", Sections [
+        "Describe index settings without any index"
+        "Definitions do not change when an index exists"
+        "Expand a prefix"
+        "Reject wildcard shapes other than a trailing prefix"
+    ]
+
     // .NET method arg typings make this not possible, index is a required parameter
     SkipFile "indices.put_mapping/all_path_options_with_types.yml", Section "put mapping with blank index"
 

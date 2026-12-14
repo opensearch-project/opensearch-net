@@ -30,32 +30,31 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using OpenSearch.Net;
 using OpenSearch.Net.Diagnostics;
 using OpenSearch.OpenSearch.Xunit.XunitPlumbing;
-using Tests.Core.Xunit;
 using Xunit;
 
 namespace Tests.Reproduce;
 
-[Skip("When run in parallel with other tests the diagnostic listener may throw null pointer exceptions")]
 public class GitHubIssue5363
 {
     internal class TestDiagnosticListener : IObserver<DiagnosticListener>, IDisposable
     {
         private ConcurrentBag<IDisposable> Disposables { get; } = new();
 
-        public Action<IApiCallDetails> OnEnded { get; }
+        public Action<KeyValuePair<string, IApiCallDetails>> OnEnded { get; }
 
-        public TestDiagnosticListener(Action<IApiCallDetails> onEnded) => OnEnded = onEnded;
+        public TestDiagnosticListener(Action<KeyValuePair<string, IApiCallDetails>> onEnded) => OnEnded = onEnded;
 
         public void OnError(Exception error) { }
         public void OnCompleted() { }
 
         public void OnNext(DiagnosticListener value) =>
             TrySubscribe(DiagnosticSources.RequestPipeline.SourceName,
-                () => new RequestPipelineDiagnosticObserver(null, v => OnEnded(v.Value)), value);
+                () => new RequestPipelineDiagnosticObserver(null, OnEnded), value);
 
         private void TrySubscribe(string sourceName, Func<IObserver<KeyValuePair<string, object>>> listener, DiagnosticListener value)
         {
@@ -78,14 +77,19 @@ public class GitHubIssue5363
     [U]
     public async Task DiagnosticListener_AuditTrailIsValid()
     {
-        using var listener = new TestDiagnosticListener(data =>
+        var completedCalls = new ConcurrentQueue<(IApiCallDetails Call, bool AuditEventEnded)>();
+        var stopEvent = DiagnosticSources.RequestPipeline.CallOpenSearch + ".Stop";
+        using var listener = new TestDiagnosticListener(diagnostic =>
         {
-            var auditTrailEvent = data.AuditTrail[0];
+            if (diagnostic.Key != stopEvent || diagnostic.Value is not { } call)
+                return;
 
-            Assert.True(auditTrailEvent.Ended != default);
+            // Snapshot the audit state at notification time, before the request returns.
+            var auditEvent = call.AuditTrail?.FirstOrDefault();
+            completedCalls.Enqueue((call, auditEvent != null && auditEvent.Ended != default));
         });
 
-        using var foo = DiagnosticListener.AllListeners.Subscribe(listener);
+        using var subscription = DiagnosticListener.AllListeners.Subscribe(listener);
 
         var connectionPool = new SingleNodeConnectionPool(new Uri("http://localhost:9200"));
         var settings = new ConnectionConfiguration(connectionPool, new InMemoryConnection());
@@ -93,6 +97,9 @@ public class GitHubIssue5363
         var client = new OpenSearchLowLevelClient(settings);
         var person = new { Id = "1" };
 
-        await client.IndexAsync<BytesResponse>("test-index", PostData.Serializable(person));
+        var response = await client.IndexAsync<BytesResponse>("test-index", PostData.Serializable(person));
+
+        var (_, auditEventEnded) = Assert.Single(completedCalls, entry => ReferenceEquals(entry.Call, response.ApiCall));
+        Assert.True(auditEventEnded);
     }
 }
