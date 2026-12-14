@@ -34,8 +34,14 @@ namespace OpenSearch.Client
         [DataMember(Name = "algorithm")]
         string Algorithm { get; set; }
 
+        [DataMember(Name = "connector_id")]
+        string ConnectorId { get; set; }
+
         [DataMember(Name = "created_time")]
         long? CreatedTime { get; set; }
+
+        [DataMember(Name = "description")]
+        string Description { get; set; }
 
         [DataMember(Name = "is_hidden")]
         bool? IsHidden { get; set; }
@@ -70,6 +76,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "name")]
         string Name { get; set; }
 
+        [DataMember(Name = "provisioned_by")]
+        string ProvisionedBy { get; set; }
+
         [DataMember(Name = "total_chunks")]
         long? TotalChunks { get; set; }
     }
@@ -77,7 +86,9 @@ namespace OpenSearch.Client
     public class Model : IModel
     {
         public string Algorithm { get; set; }
+        public string ConnectorId { get; set; }
         public long? CreatedTime { get; set; }
+        public string Description { get; set; }
         public bool? IsHidden { get; set; }
         public long? LastRegisteredTime { get; set; }
         public long? LastUpdatedTime { get; set; }
@@ -89,13 +100,16 @@ namespace OpenSearch.Client
         public ModelState? ModelState { get; set; }
         public string ModelVersion { get; set; }
         public string Name { get; set; }
+        public string ProvisionedBy { get; set; }
         public long? TotalChunks { get; set; }
     }
 
     public class ModelDescriptor : DescriptorBase<ModelDescriptor, IModel>, IModel
     {
         string IModel.Algorithm { get; set; }
+        string IModel.ConnectorId { get; set; }
         long? IModel.CreatedTime { get; set; }
+        string IModel.Description { get; set; }
         bool? IModel.IsHidden { get; set; }
         long? IModel.LastRegisteredTime { get; set; }
         long? IModel.LastUpdatedTime { get; set; }
@@ -107,13 +121,20 @@ namespace OpenSearch.Client
         ModelState? IModel.ModelState { get; set; }
         string IModel.ModelVersion { get; set; }
         string IModel.Name { get; set; }
+        string IModel.ProvisionedBy { get; set; }
         long? IModel.TotalChunks { get; set; }
 
         public ModelDescriptor Algorithm(string algorithm) =>
             Assign(algorithm, (a, v) => a.Algorithm = v);
 
+        public ModelDescriptor ConnectorId(string connectorId) =>
+            Assign(connectorId, (a, v) => a.ConnectorId = v);
+
         public ModelDescriptor CreatedTime(long? createdTime) =>
             Assign(createdTime, (a, v) => a.CreatedTime = v);
+
+        public ModelDescriptor Description(string description) =>
+            Assign(description, (a, v) => a.Description = v);
 
         public ModelDescriptor IsHidden(bool? isHidden = true) =>
             Assign(isHidden, (a, v) => a.IsHidden = v);
@@ -146,6 +167,9 @@ namespace OpenSearch.Client
             Assign(modelVersion, (a, v) => a.ModelVersion = v);
 
         public ModelDescriptor Name(string name) => Assign(name, (a, v) => a.Name = v);
+
+        public ModelDescriptor ProvisionedBy(string provisionedBy) =>
+            Assign(provisionedBy, (a, v) => a.ProvisionedBy = v);
 
         public ModelDescriptor TotalChunks(long? totalChunks) =>
             Assign(totalChunks, (a, v) => a.TotalChunks = v);

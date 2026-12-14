@@ -226,6 +226,45 @@ namespace OpenSearch.Net.Specification.ClusterApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>DELETE on /_cluster/routing/awareness/{attribute}/weights <para>https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-awareness/#example-request-deleting-the-configuration</para></summary>
+        /// <param name="attribute">The name of the awareness attribute whose weighted routing configuration should be deleted.</param>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.5.0 or greater.</remarks>
+        public TResponse DeleteWeightedRouting<TResponse>(
+            string attribute,
+            PostData body,
+            DeleteWeightedRoutingRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                DELETE,
+                Url($"_cluster/routing/awareness/{attribute:attribute}/weights"),
+                body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>DELETE on /_cluster/routing/awareness/{attribute}/weights <para>https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-awareness/#example-request-deleting-the-configuration</para></summary>
+        /// <param name="attribute">The name of the awareness attribute whose weighted routing configuration should be deleted.</param>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.5.0 or greater.</remarks>
+        [MapsApi("cluster.delete_weighted_routing", "attribute, body")]
+        public Task<TResponse> DeleteWeightedRoutingAsync<TResponse>(
+            string attribute,
+            PostData body,
+            DeleteWeightedRoutingRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                DELETE,
+                Url($"_cluster/routing/awareness/{attribute:attribute}/weights"),
+                ctx,
+                body,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>GET on /_cluster/settings/_describe <para>https://docs.opensearch.org/latest/api-reference/cluster-api/describe-cluster-settings/</para></summary>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
         /// <remarks>Supported by OpenSearch servers of version 3.10.0 or greater.</remarks>
@@ -554,6 +593,45 @@ namespace OpenSearch.Net.Specification.ClusterApi
             DoRequestAsync<TResponse>(
                 POST,
                 "_cluster/voting_config_exclusions",
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_cluster/voting_config_exclusions/{node_name} <para>https://docs.opensearch.org/latest/</para></summary>
+        /// <param name="nodeName">The name of a node to exclude from the voting configuration.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete(
+            "Deprecated in version 1.0.0: POST /_cluster/voting_config_exclusions/{node_name} will be removed in a future version. Use node_ids or node_names query parameters instead."
+        )]
+        public TResponse PostVotingConfigExclusions<TResponse>(
+            string nodeName,
+            PostVotingConfigExclusionsRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                Url($"_cluster/voting_config_exclusions/{nodeName:nodeName}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_cluster/voting_config_exclusions/{node_name} <para>https://docs.opensearch.org/latest/</para></summary>
+        /// <param name="nodeName">The name of a node to exclude from the voting configuration.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [Obsolete(
+            "Deprecated in version 1.0.0: POST /_cluster/voting_config_exclusions/{node_name} will be removed in a future version. Use node_ids or node_names query parameters instead."
+        )]
+        [MapsApi("cluster.post_voting_config_exclusions", "node_name")]
+        public Task<TResponse> PostVotingConfigExclusionsAsync<TResponse>(
+            string nodeName,
+            PostVotingConfigExclusionsRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                Url($"_cluster/voting_config_exclusions/{nodeName:nodeName}"),
                 ctx,
                 null,
                 RequestParams(requestParameters)

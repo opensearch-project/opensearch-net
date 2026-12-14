@@ -51,9 +51,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenSearch.Net;
 using OpenSearch.Net.Specification.AsynchronousSearchApi;
+using OpenSearch.Net.Specification.BlockCacheApi;
 using OpenSearch.Net.Specification.CatApi;
 using OpenSearch.Net.Specification.ClusterApi;
 using OpenSearch.Net.Specification.DanglingIndicesApi;
+using OpenSearch.Net.Specification.FileCacheApi;
 using OpenSearch.Net.Specification.FlowFrameworkApi;
 using OpenSearch.Net.Specification.GeospatialApi;
 using OpenSearch.Net.Specification.HttpApi;
@@ -75,6 +77,7 @@ using OpenSearch.Net.Specification.QueryApi;
 using OpenSearch.Net.Specification.RemoteStoreApi;
 using OpenSearch.Net.Specification.ReplicationApi;
 using OpenSearch.Net.Specification.RollupsApi;
+using OpenSearch.Net.Specification.RulesApi;
 using OpenSearch.Net.Specification.SearchPipelineApi;
 using OpenSearch.Net.Specification.SearchRelevanceApi;
 using OpenSearch.Net.Specification.SecurityAnalyticsApi;
@@ -85,6 +88,7 @@ using OpenSearch.Net.Specification.SqlApi;
 using OpenSearch.Net.Specification.TasksApi;
 using OpenSearch.Net.Specification.TransformsApi;
 using OpenSearch.Net.Specification.UbiApi;
+using OpenSearch.Net.Specification.ViewsApi;
 using OpenSearch.Net.Specification.WlmApi;
 
 namespace OpenSearch.Net
@@ -97,6 +101,9 @@ namespace OpenSearch.Net
         /// <summary>Asynchronous Search APIs</summary>
         LowLevelAsynchronousSearchNamespace AsynchronousSearch { get; }
 
+        /// <summary>Block Cache APIs</summary>
+        LowLevelBlockCacheNamespace BlockCache { get; }
+
         /// <summary>Cat APIs</summary>
         LowLevelCatNamespace Cat { get; }
 
@@ -105,6 +112,9 @@ namespace OpenSearch.Net
 
         /// <summary>Dangling Indices APIs</summary>
         LowLevelDanglingIndicesNamespace DanglingIndices { get; }
+
+        /// <summary>File Cache APIs</summary>
+        LowLevelFileCacheNamespace FileCache { get; }
 
         /// <summary>Flow Framework APIs</summary>
         LowLevelFlowFrameworkNamespace FlowFramework { get; }
@@ -169,6 +179,9 @@ namespace OpenSearch.Net
         /// <summary>Rollups APIs</summary>
         LowLevelRollupsNamespace Rollups { get; }
 
+        /// <summary>Rules APIs</summary>
+        LowLevelRulesNamespace Rules { get; }
+
         /// <summary>Search Pipeline APIs</summary>
         LowLevelSearchPipelineNamespace SearchPipeline { get; }
 
@@ -198,6 +211,9 @@ namespace OpenSearch.Net
 
         /// <summary>Ubi APIs</summary>
         LowLevelUbiNamespace Ubi { get; }
+
+        /// <summary>Views APIs</summary>
+        LowLevelViewsNamespace Views { get; }
 
         /// <summary>Wlm APIs</summary>
         LowLevelWlmNamespace Wlm { get; }
@@ -611,6 +627,19 @@ namespace OpenSearch.Net
             string id,
             PostData body,
             ExplainRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new();
+
+        /// <summary>GET on /favicon.ico</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        TResponse Favicon<TResponse>(FaviconRequestParameters requestParameters = null)
+            where TResponse : class, IOpenSearchResponse, new();
+
+        /// <summary>GET on /favicon.ico</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        Task<TResponse> FaviconAsync<TResponse>(
+            FaviconRequestParameters requestParameters = null,
             CancellationToken ctx = default
         )
             where TResponse : class, IOpenSearchResponse, new();
@@ -1179,6 +1208,21 @@ namespace OpenSearch.Net
             string id,
             PostData body,
             RenderSearchTemplateRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new();
+
+        /// <summary>GET on /_scripts/painless/_context</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        TResponse ScriptsPainlessContext<TResponse>(
+            ScriptsPainlessContextRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new();
+
+        /// <summary>GET on /_scripts/painless/_context</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        Task<TResponse> ScriptsPainlessContextAsync<TResponse>(
+            ScriptsPainlessContextRequestParameters requestParameters = null,
             CancellationToken ctx = default
         )
             where TResponse : class, IOpenSearchResponse, new();
