@@ -1,4 +1,3 @@
-using System.Runtime.Serialization;
 /* SPDX-License-Identifier: Apache-2.0
 *
 * The OpenSearch Contributors require contributions made to
@@ -6,6 +5,7 @@ using System.Runtime.Serialization;
 * compatible open source license.
 */
 
+using System.Runtime.Serialization;
 using FluentAssertions;
 using OpenSearch.Client;
 using OpenSearch.OpenSearch.Xunit.XunitPlumbing;
