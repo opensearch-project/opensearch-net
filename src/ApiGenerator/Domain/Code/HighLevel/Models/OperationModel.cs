@@ -80,7 +80,8 @@ public sealed class OperationModel
             ? new List<ModelProperty>()
             : HasFlattenableComposition(responseSchema)
                 ? FlattenCompositionProperties(responseSchema, resolver, normalization, skipWireNames: null)
-                : BuildProperties(responseSchema, resolver, skipWireNames: null, isResponse: true);
+                : BuildProperties(responseSchema, resolver, skipWireNames: null, isResponse: true,
+                    plugin: registry, operationGroup: operationGroup);
         var response = new ResponseModel(operationGroup + "___Response", responseCsharpName, responseProps, "ResponseBase", versionAdded);
 
         var enumRoots = responseSchema == null
@@ -222,7 +223,8 @@ public sealed class OperationModel
         var groupModel = OperationGroupModel.Build(doc, operationGroup, resolver.Schemas);
 
         var (responseSchema, isWriteResponseBase) = ResolveSuccessResponseFromGroup(groupModel);
-        var baseClass = isWriteResponseBase ? "WriteResponseBase" : "ResponseBase";
+        var isNodesResponseBase = responseSchema != null && InheritsNodesResponseBase(responseSchema, resolver);
+        var baseClass = isWriteResponseBase ? "WriteResponseBase" : isNodesResponseBase ? "NodesResponseBase" : "ResponseBase";
 
         IReadOnlyList<ModelProperty> responseProps;
         if (responseSchema == null)
@@ -237,7 +239,9 @@ public sealed class OperationModel
         }
         else
         {
-            responseProps = BuildProperties(responseSchema, resolver, skipWireNames: null, isResponse: true,
+            // The hand-written NodesResponseBase already declares _nodes.
+            responseProps = BuildProperties(responseSchema, resolver,
+                skipWireNames: isNodesResponseBase ? NodesResponseBasePropertyNames : null, isResponse: true,
                 plugin: plugin, operationGroup: operationGroup);
         }
 
@@ -261,6 +265,35 @@ public sealed class OperationModel
         return (response.Schema, isWriteBase);
     }
 
+    // Properties defined on the hand-written NodesResponseBase; subclasses must not redeclare them.
+    private static readonly HashSet<string> NodesResponseBasePropertyNames =
+        new HashSet<string>(StringComparer.Ordinal) { "_nodes" };
+
+    private static bool InheritsNodesResponseBase(JsonSchema schema, ModelTypeResolver resolver) =>
+        schema.ActualSchema.AllOf.Any(member =>
+            member.HasReference
+            && resolver.TryGetSchemaId(member, out var id)
+            && id == "nodes._common___NodesResponseBase");
+
+    // The generated models have no base class, so the properties of every allOf member, $ref bases
+    // included, belong to the model. Members are visited in order, so a derived schema's own
+    // property overrides one of the same name from a base.
+    private static void CollectAllOfProperties(
+        JsonSchema schema, Dictionary<string, JsonSchemaProperty> props, HashSet<string> required,
+        HashSet<JsonSchema> visited)
+    {
+        var actual = schema.ActualSchema;
+        if (!visited.Add(actual))
+            return;
+
+        foreach (var member in actual.AllOf)
+            CollectAllOfProperties(member, props, required, visited);
+
+        foreach (var (name, property) in actual.Properties ?? new Dictionary<string, JsonSchemaProperty>())
+            props[name] = property;
+        required.UnionWith(actual.RequiredProperties ?? Enumerable.Empty<string>());
+    }
+
     private static IReadOnlyList<ModelProperty> BuildProperties(
         JsonSchema schema, ModelTypeResolver resolver,
         HashSet<string>? skipWireNames = null,
@@ -269,11 +302,11 @@ public sealed class OperationModel
         string? operationGroup = null,
         string? bodySchemaId = null)
     {
-        var requiredNames = new HashSet<string>(
-            schema.RequiredProperties ?? Enumerable.Empty<string>(),
-            StringComparer.Ordinal);
+        var allProperties = new Dictionary<string, JsonSchemaProperty>(StringComparer.Ordinal);
+        var requiredNames = new HashSet<string>(StringComparer.Ordinal);
+        CollectAllOfProperties(schema, allProperties, requiredNames, new HashSet<JsonSchema>(ReferenceEqualityComparer.Instance));
 
-        return (schema.Properties ?? new Dictionary<string, JsonSchemaProperty>())
+        return allProperties
             .Where(p => !p.Key.Contains('.'))
             .Where(p => skipWireNames == null || !skipWireNames.Contains(p.Key))
             .OrderBy(p => p.Key, StringComparer.Ordinal)
