@@ -17,16 +17,19 @@ namespace OpenSearch.Client
     // Carries the array form through the existing IFieldCollapse.InnerHits contract.
     internal sealed class CollapseInnerHits : InnerHits
     {
-        internal CollapseInnerHits(IReadOnlyCollection<IInnerHits> definitions) => Definitions = definitions;
+        private CollapseInnerHits(IReadOnlyCollection<IInnerHits> definitions) => Definitions = definitions;
 
         internal IReadOnlyCollection<IInnerHits> Definitions { get; }
+
+        internal static CollapseInnerHits FromDefinitions(IReadOnlyCollection<IInnerHits> definitions) =>
+            definitions is { Count: > 0 } ? new CollapseInnerHits(definitions) : null;
     }
 
     internal sealed class CollapseInnerHitsFormatter : IJsonFormatter<IInnerHits>
     {
         public IInnerHits Deserialize(ref JsonReader reader, IJsonFormatterResolver resolver) =>
             reader.GetCurrentJsonToken() == JsonToken.BeginArray
-                ? new CollapseInnerHits(resolver.GetFormatter<IInnerHits[]>().Deserialize(ref reader, resolver))
+                ? CollapseInnerHits.FromDefinitions(resolver.GetFormatter<IInnerHits[]>().Deserialize(ref reader, resolver))
                 : resolver.GetFormatter<IInnerHits>().Deserialize(ref reader, resolver);
 
         public void Serialize(ref JsonWriter writer, IInnerHits value, IJsonFormatterResolver resolver)
@@ -42,7 +45,7 @@ namespace OpenSearch.Client
     {
         public override IInnerHits Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
             reader.TokenType == JsonTokenType.StartArray
-                ? new CollapseInnerHits(JsonSerializer.Deserialize<IInnerHits[]>(ref reader, options))
+                ? CollapseInnerHits.FromDefinitions(JsonSerializer.Deserialize<IInnerHits[]>(ref reader, options))
                 : JsonSerializer.Deserialize<IInnerHits>(ref reader, options);
 
         public override void Write(Utf8JsonWriter writer, IInnerHits value, JsonSerializerOptions options)

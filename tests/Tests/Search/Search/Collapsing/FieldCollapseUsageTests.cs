@@ -84,6 +84,43 @@ namespace Tests.Search.Search.Collapsing
         }
 
         [U]
+        public void EmptyInnerHitsDefinitionsClearInnerHits()
+        {
+            var fluent = new SearchDescriptor<Project>().Collapse(c => c
+                .Field(p => p.State)
+                .InnerHits(i => i.Name("previous"))
+                .InnerHitsMany());
+
+            var initializer = new SearchRequest<Project>
+            {
+                Collapse = new FieldCollapse
+                {
+                    Field = Field<Project>(p => p.State),
+                    InnerHits = new InnerHits { Name = "previous" },
+                    InnerHitsDefinitions = Array.Empty<IInnerHits>()
+                }
+            };
+
+            var deserialized = DeserializeSearch("{\"collapse\":{\"field\":\"state\",\"inner_hits\":[]}}");
+
+            foreach (var request in new ISearchRequest[] { fluent, initializer, deserialized })
+            {
+                request.Collapse.InnerHits.Should().BeNull();
+                using var json = JsonDocument.Parse(Serializer.SerializeToString(request));
+                json.RootElement.GetProperty("collapse").TryGetProperty("inner_hits", out _).Should().BeFalse();
+            }
+        }
+
+        [U]
+        public void NullInnerHitSelectorThrowsArgumentNullException()
+        {
+            var descriptor = new FieldCollapseDescriptor<Project>();
+            Action configure = () => descriptor.InnerHitsMany(i => i.Name("first"), null);
+
+            configure.Should().Throw<ArgumentNullException>().WithParameterName("selectors");
+        }
+
+        [U]
         public void SingleInnerHitSerializesAsAnObject()
         {
             var fluent = new SearchDescriptor<Project>().Collapse(c => c
@@ -222,6 +259,59 @@ namespace Tests.Search.Search.Collapsing
                 var innerHits = hit.InnerHits[name];
                 innerHits.Hits.Total.Should().NotBeNull();
                 innerHits.Hits.Total.Value.Should().BeGreaterThan(0);
+            }
+        }
+    }
+
+    public class FieldCollapseMultipleInnerHitsUsageTests : SearchUsageTestBase
+    {
+        private const string First = "first";
+        private const string Second = "second";
+
+        public FieldCollapseMultipleInnerHitsUsageTests(ReadOnlyCluster cluster, EndpointUsage usage) : base(cluster, usage) { }
+
+        protected override object ExpectJson => new
+        {
+            collapse = new
+            {
+                field = "state",
+                inner_hits = new[]
+                {
+                    new { name = First, size = 1 },
+                    new { name = Second, size = 2 }
+                }
+            }
+        };
+
+        protected override Func<SearchDescriptor<Project>, ISearchRequest> Fluent => s => s
+            .Index(DefaultSeeder.ProjectsAliasFilter)
+            .Collapse(c => c
+                .Field(p => p.State)
+                .InnerHitsMany(i => i.Name(First).Size(1), i => i.Name(Second).Size(2)));
+
+        protected override SearchRequest<Project> Initializer => new SearchRequest<Project>(DefaultSeeder.ProjectsAliasFilter)
+        {
+            Collapse = new FieldCollapse
+            {
+                Field = Field<Project>(p => p.State),
+                InnerHitsDefinitions = new IInnerHits[]
+                {
+                    new InnerHits { Name = First, Size = 1 },
+                    new InnerHits { Name = Second, Size = 2 }
+                }
+            }
+        };
+
+        protected override string UrlPath => $"/{DefaultSeeder.ProjectsAliasFilter}/_search";
+
+        protected override void ExpectResponse(ISearchResponse<Project> response)
+        {
+            response.Hits.Count.Should().Be(Enum.GetValues(typeof(StateOfBeing)).Length);
+            foreach (var hit in response.Hits)
+            {
+                hit.InnerHits.Should().ContainKeys(First, Second);
+                hit.InnerHits[First].Hits.Hits.Should().HaveCount(1);
+                hit.InnerHits[Second].Hits.Hits.Should().HaveCount(2);
             }
         }
     }

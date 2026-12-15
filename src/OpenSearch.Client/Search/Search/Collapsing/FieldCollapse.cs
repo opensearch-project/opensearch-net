@@ -54,6 +54,7 @@ namespace OpenSearch.Client
 
         /// <summary>
         /// A single inner hit definition. Setting this replaces any existing inner hit definitions.
+        /// For array-form requests, access and edit the definitions through <see cref="FieldCollapse.InnerHitsDefinitions"/>.
         /// </summary>
         [DataMember(Name = "inner_hits")]
         [JsonFormatter(typeof(CollapseInnerHitsFormatter))]
@@ -81,12 +82,13 @@ namespace OpenSearch.Client
 
         /// <summary>
         /// The inner hit definitions sent as an array. Setting this replaces any existing inner hit definition.
+        /// A null or empty collection clears the inner hits.
         /// </summary>
         [IgnoreDataMember]
         public IReadOnlyCollection<IInnerHits> InnerHitsDefinitions
         {
             get => (InnerHits as CollapseInnerHits)?.Definitions;
-            set => InnerHits = value == null ? null : new CollapseInnerHits(value);
+            set => InnerHits = CollapseInnerHits.FromDefinitions(value);
         }
 
         /// <inheritdoc cref="IFieldCollapse.MaxConcurrentGroupSearches" />
@@ -118,8 +120,19 @@ namespace OpenSearch.Client
         /// <summary>
         /// Sets multiple inner hit definitions using a separate descriptor for each definition.
         /// </summary>
-        public FieldCollapseDescriptor<T> InnerHitsMany(params Func<InnerHitsDescriptor<T>, IInnerHits>[] selectors) =>
-            Assign(selectors?.Select(selector => selector(new InnerHitsDescriptor<T>())).ToArray(),
-                (a, v) => a.InnerHits = v == null ? null : new CollapseInnerHits(v));
+        /// <remarks>A null or empty selector array clears the inner hits.</remarks>
+        /// <exception cref="ArgumentNullException">The selector array contains a null element.</exception>
+        public FieldCollapseDescriptor<T> InnerHitsMany(params Func<InnerHitsDescriptor<T>, IInnerHits>[] selectors)
+        {
+            var definitions = selectors?.Select(selector =>
+            {
+                if (selector == null)
+                    throw new ArgumentNullException(nameof(selectors), "Inner hit selectors cannot contain null elements.");
+
+                return selector(new InnerHitsDescriptor<T>());
+            }).ToArray();
+
+            return Assign(CollapseInnerHits.FromDefinitions(definitions), (a, v) => a.InnerHits = v);
+        }
     }
 }
