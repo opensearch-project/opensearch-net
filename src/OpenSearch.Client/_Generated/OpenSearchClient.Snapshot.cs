@@ -412,6 +412,7 @@ namespace OpenSearch.Client.Specification.SnapshotApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/">https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</a>
         /// </summary>
         SnapshotStatusResponse Status(
+            Indices index = null,
             Func<SnapshotStatusDescriptor, ISnapshotStatusRequest> selector = null
         );
 
@@ -421,6 +422,7 @@ namespace OpenSearch.Client.Specification.SnapshotApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/">https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</a>
         /// </summary>
         Task<SnapshotStatusResponse> StatusAsync(
+            Indices index = null,
             Func<SnapshotStatusDescriptor, ISnapshotStatusRequest> selector = null,
             CancellationToken ct = default
         );
@@ -1006,8 +1008,9 @@ namespace OpenSearch.Client.Specification.SnapshotApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/">https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</a>
         /// </summary>
         public SnapshotStatusResponse Status(
+            Indices index = null,
             Func<SnapshotStatusDescriptor, ISnapshotStatusRequest> selector = null
-        ) => Status(selector.InvokeOrDefault(new SnapshotStatusDescriptor()));
+        ) => Status(selector.InvokeOrDefault(new SnapshotStatusDescriptor().Index(index: index)));
 
         /// <summary>
         /// <c>GET</c> request to the <c>snapshot.status</c> API, read more about this API online:
@@ -1015,9 +1018,14 @@ namespace OpenSearch.Client.Specification.SnapshotApi
         /// <a href="https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/">https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</a>
         /// </summary>
         public Task<SnapshotStatusResponse> StatusAsync(
+            Indices index = null,
             Func<SnapshotStatusDescriptor, ISnapshotStatusRequest> selector = null,
             CancellationToken ct = default
-        ) => StatusAsync(selector.InvokeOrDefault(new SnapshotStatusDescriptor()), ct);
+        ) =>
+            StatusAsync(
+                selector.InvokeOrDefault(new SnapshotStatusDescriptor().Index(index: index)),
+                ct
+            );
 
         /// <summary>
         /// <c>GET</c> request to the <c>snapshot.status</c> API, read more about this API online:

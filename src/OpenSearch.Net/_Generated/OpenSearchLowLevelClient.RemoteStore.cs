@@ -69,6 +69,80 @@ namespace OpenSearch.Net.Specification.RemoteStoreApi
         internal LowLevelRemoteStoreNamespace(OpenSearchLowLevelClient client)
             : base(client) { }
 
+        /// <summary>GET on /_remotestore/metadata/{index}</summary>
+        /// <param name="index">The index for which to return remote store metadata.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.2.0 or greater.</remarks>
+        public TResponse Metadata<TResponse>(
+            string index,
+            MetadataRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"_remotestore/metadata/{index:index}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/metadata/{index}</summary>
+        /// <param name="index">The index for which to return remote store metadata.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.2.0 or greater.</remarks>
+        [MapsApi("remote_store.metadata", "index")]
+        public Task<TResponse> MetadataAsync<TResponse>(
+            string index,
+            MetadataRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"_remotestore/metadata/{index:index}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/metadata/{index}/{shard_id}</summary>
+        /// <param name="index">The index for which to return remote store metadata.</param>
+        /// <param name="shardId">The shard ID for which to return remote store metadata.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.2.0 or greater.</remarks>
+        public TResponse Metadata<TResponse>(
+            string index,
+            string shardId,
+            MetadataRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"_remotestore/metadata/{index:index}/{shardId:shardId}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/metadata/{index}/{shard_id}</summary>
+        /// <param name="index">The index for which to return remote store metadata.</param>
+        /// <param name="shardId">The shard ID for which to return remote store metadata.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.2.0 or greater.</remarks>
+        [MapsApi("remote_store.metadata", "index, shard_id")]
+        public Task<TResponse> MetadataAsync<TResponse>(
+            string index,
+            string shardId,
+            MetadataRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"_remotestore/metadata/{index:index}/{shardId:shardId}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>POST on /_remotestore/_restore <para>https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/remote-store/index/#restoring-from-a-backup</para></summary>
         /// <param name="body">Comma-separated list of index IDs.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
@@ -99,6 +173,80 @@ namespace OpenSearch.Net.Specification.RemoteStoreApi
                 "_remotestore/_restore",
                 ctx,
                 body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/stats/{index}</summary>
+        /// <param name="index">The index for which to return remote store statistics.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.10.0 or greater.</remarks>
+        public TResponse Stats<TResponse>(
+            string index,
+            StatsRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"_remotestore/stats/{index:index}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/stats/{index}</summary>
+        /// <param name="index">The index for which to return remote store statistics.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.10.0 or greater.</remarks>
+        [MapsApi("remote_store.stats", "index")]
+        public Task<TResponse> StatsAsync<TResponse>(
+            string index,
+            StatsRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"_remotestore/stats/{index:index}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/stats/{index}/{shard_id}</summary>
+        /// <param name="index">The index for which to return remote store statistics.</param>
+        /// <param name="shardId">The shard ID for which to return remote store statistics.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.10.0 or greater.</remarks>
+        public TResponse Stats<TResponse>(
+            string index,
+            string shardId,
+            StatsRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"_remotestore/stats/{index:index}/{shardId:shardId}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_remotestore/stats/{index}/{shard_id}</summary>
+        /// <param name="index">The index for which to return remote store statistics.</param>
+        /// <param name="shardId">The shard ID for which to return remote store statistics.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.10.0 or greater.</remarks>
+        [MapsApi("remote_store.stats", "index, shard_id")]
+        public Task<TResponse> StatsAsync<TResponse>(
+            string index,
+            string shardId,
+            StatsRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"_remotestore/stats/{index:index}/{shardId:shardId}"),
+                ctx,
+                null,
                 RequestParams(requestParameters)
             );
     }

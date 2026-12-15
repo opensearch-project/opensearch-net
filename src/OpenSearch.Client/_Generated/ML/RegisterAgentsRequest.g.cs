@@ -47,6 +47,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "parameters")]
         IParameters Parameters { get; set; }
 
+        [DataMember(Name = "provisioned_by")]
+        string ProvisionedBy { get; set; }
+
         [DataMember(Name = "tools")]
         IList<IToolItems> Tools { get; set; }
 
@@ -64,6 +67,7 @@ namespace OpenSearch.Client
         public IMemory Memory { get; set; }
         public string Name { get; set; }
         public IParameters Parameters { get; set; }
+        public string ProvisionedBy { get; set; }
         public IList<IToolItems> Tools { get; set; }
         public string Type { get; set; }
     }
@@ -76,6 +80,7 @@ namespace OpenSearch.Client
         IMemory IRegisterAgentsRequest.Memory { get; set; }
         string IRegisterAgentsRequest.Name { get; set; }
         IParameters IRegisterAgentsRequest.Parameters { get; set; }
+        string IRegisterAgentsRequest.ProvisionedBy { get; set; }
         IList<IToolItems> IRegisterAgentsRequest.Tools { get; set; }
         string IRegisterAgentsRequest.Type { get; set; }
 
@@ -94,6 +99,9 @@ namespace OpenSearch.Client
 
         public RegisterAgentsDescriptor Parameters(IParameters parameters) =>
             Assign(parameters, (a, v) => a.Parameters = v);
+
+        public RegisterAgentsDescriptor ProvisionedBy(string provisionedBy) =>
+            Assign(provisionedBy, (a, v) => a.ProvisionedBy = v);
 
         public RegisterAgentsDescriptor Tools(IList<IToolItems> tools) =>
             Assign(tools, (a, v) => a.Tools = v);

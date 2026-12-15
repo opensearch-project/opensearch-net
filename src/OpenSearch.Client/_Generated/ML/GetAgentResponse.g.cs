@@ -46,6 +46,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "name")]
         public Name Name { get; internal set; }
 
+        [DataMember(Name = "provisioned_by")]
+        public string ProvisionedBy { get; internal set; }
+
         [DataMember(Name = "tools")]
         public IList<IToolItems> Tools { get; internal set; }
 

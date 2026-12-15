@@ -144,6 +144,15 @@ namespace OpenSearch.Net.Specification.SecurityApi
         public override string OperationName => "security.create_allowlist";
     }
 
+    /// <summary>Request options for CreateApiKey</summary>
+    public partial class CreateApiKeyRequestParameters
+        : RequestParameters<CreateApiKeyRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
+        public override bool SupportsBody => true;
+        public override string OperationName => "security.create_api_key";
+    }
+
     /// <summary>Request options for CreateRole <para>https://docs.opensearch.org/latest/security/access-control/api/#create-role</para></summary>
     public partial class CreateRoleRequestParameters
         : RequestParameters<CreateRoleRequestParameters>
@@ -221,6 +230,15 @@ namespace OpenSearch.Net.Specification.SecurityApi
         public override HttpMethod DefaultHttpMethod => HttpMethod.DELETE;
         public override bool SupportsBody => false;
         public override string OperationName => "security.delete_action_group";
+    }
+
+    /// <summary>Request options for DeleteApiKey</summary>
+    public partial class DeleteApiKeyRequestParameters
+        : RequestParameters<DeleteApiKeyRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.DELETE;
+        public override bool SupportsBody => false;
+        public override string OperationName => "security.delete_api_key";
     }
 
     /// <summary>Request options for DeleteDistinguishedName <para>https://docs.opensearch.org/latest/security/access-control/api/#delete-distinguished-names</para></summary>
@@ -370,6 +388,15 @@ namespace OpenSearch.Net.Specification.SecurityApi
         public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
         public override bool SupportsBody => false;
         public override string OperationName => "security.get_allowlist";
+    }
+
+    /// <summary>Request options for GetApiKeys</summary>
+    public partial class GetApiKeysRequestParameters
+        : RequestParameters<GetApiKeysRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "security.get_api_keys";
     }
 
     /// <summary>Request options for GetAuditConfiguration <para>https://docs.opensearch.org/latest/security/access-control/api/#audit-logs</para></summary>

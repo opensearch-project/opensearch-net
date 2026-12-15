@@ -51,9 +51,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenSearch.Net;
 using OpenSearch.Net.Specification.AsynchronousSearchApi;
+using OpenSearch.Net.Specification.BlockCacheApi;
 using OpenSearch.Net.Specification.CatApi;
 using OpenSearch.Net.Specification.ClusterApi;
 using OpenSearch.Net.Specification.DanglingIndicesApi;
+using OpenSearch.Net.Specification.FileCacheApi;
 using OpenSearch.Net.Specification.FlowFrameworkApi;
 using OpenSearch.Net.Specification.GeospatialApi;
 using OpenSearch.Net.Specification.HttpApi;
@@ -75,6 +77,7 @@ using OpenSearch.Net.Specification.QueryApi;
 using OpenSearch.Net.Specification.RemoteStoreApi;
 using OpenSearch.Net.Specification.ReplicationApi;
 using OpenSearch.Net.Specification.RollupsApi;
+using OpenSearch.Net.Specification.RulesApi;
 using OpenSearch.Net.Specification.SearchPipelineApi;
 using OpenSearch.Net.Specification.SearchRelevanceApi;
 using OpenSearch.Net.Specification.SecurityAnalyticsApi;
@@ -85,6 +88,7 @@ using OpenSearch.Net.Specification.SqlApi;
 using OpenSearch.Net.Specification.TasksApi;
 using OpenSearch.Net.Specification.TransformsApi;
 using OpenSearch.Net.Specification.UbiApi;
+using OpenSearch.Net.Specification.ViewsApi;
 using OpenSearch.Net.Specification.WlmApi;
 using static OpenSearch.Net.HttpMethod;
 
@@ -98,9 +102,11 @@ namespace OpenSearch.Net
     public partial class OpenSearchLowLevelClient : IOpenSearchLowLevelClient
     {
         public LowLevelAsynchronousSearchNamespace AsynchronousSearch { get; private set; }
+        public LowLevelBlockCacheNamespace BlockCache { get; private set; }
         public LowLevelCatNamespace Cat { get; private set; }
         public LowLevelClusterNamespace Cluster { get; private set; }
         public LowLevelDanglingIndicesNamespace DanglingIndices { get; private set; }
+        public LowLevelFileCacheNamespace FileCache { get; private set; }
         public LowLevelFlowFrameworkNamespace FlowFramework { get; private set; }
         public LowLevelGeospatialNamespace Geospatial { get; private set; }
         public LowLevelIndicesNamespace Indices { get; private set; }
@@ -122,6 +128,7 @@ namespace OpenSearch.Net
         public LowLevelRemoteStoreNamespace RemoteStore { get; private set; }
         public LowLevelReplicationNamespace Replication { get; private set; }
         public LowLevelRollupsNamespace Rollups { get; private set; }
+        public LowLevelRulesNamespace Rules { get; private set; }
         public LowLevelSearchPipelineNamespace SearchPipeline { get; private set; }
         public LowLevelSearchRelevanceNamespace SearchRelevance { get; private set; }
         public LowLevelSecurityNamespace Security { get; private set; }
@@ -132,14 +139,17 @@ namespace OpenSearch.Net
         public LowLevelTasksNamespace Tasks { get; private set; }
         public LowLevelTransformsNamespace Transforms { get; private set; }
         public LowLevelUbiNamespace Ubi { get; private set; }
+        public LowLevelViewsNamespace Views { get; private set; }
         public LowLevelWlmNamespace Wlm { get; private set; }
 
         partial void SetupGeneratedNamespaces()
         {
             AsynchronousSearch = new LowLevelAsynchronousSearchNamespace(this);
+            BlockCache = new LowLevelBlockCacheNamespace(this);
             Cat = new LowLevelCatNamespace(this);
             Cluster = new LowLevelClusterNamespace(this);
             DanglingIndices = new LowLevelDanglingIndicesNamespace(this);
+            FileCache = new LowLevelFileCacheNamespace(this);
             FlowFramework = new LowLevelFlowFrameworkNamespace(this);
             Geospatial = new LowLevelGeospatialNamespace(this);
             Indices = new LowLevelIndicesNamespace(this);
@@ -161,6 +171,7 @@ namespace OpenSearch.Net
             RemoteStore = new LowLevelRemoteStoreNamespace(this);
             Replication = new LowLevelReplicationNamespace(this);
             Rollups = new LowLevelRollupsNamespace(this);
+            Rules = new LowLevelRulesNamespace(this);
             SearchPipeline = new LowLevelSearchPipelineNamespace(this);
             SearchRelevance = new LowLevelSearchRelevanceNamespace(this);
             Security = new LowLevelSecurityNamespace(this);
@@ -171,6 +182,7 @@ namespace OpenSearch.Net
             Tasks = new LowLevelTasksNamespace(this);
             Transforms = new LowLevelTransformsNamespace(this);
             Ubi = new LowLevelUbiNamespace(this);
+            Views = new LowLevelViewsNamespace(this);
             Wlm = new LowLevelWlmNamespace(this);
         }
 
@@ -826,6 +838,28 @@ namespace OpenSearch.Net
                 Url($"{index:index}/_explain/{id:id}"),
                 ctx,
                 body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /favicon.ico</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        public TResponse Favicon<TResponse>(FaviconRequestParameters requestParameters = null)
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(GET, "favicon.ico", null, RequestParams(requestParameters));
+
+        /// <summary>GET on /favicon.ico</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [MapsApi("favicon", "")]
+        public Task<TResponse> FaviconAsync<TResponse>(
+            FaviconRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                "favicon.ico",
+                ctx,
+                null,
                 RequestParams(requestParameters)
             );
 
@@ -1710,6 +1744,35 @@ namespace OpenSearch.Net
                 Url($"_render/template/{id:id}"),
                 ctx,
                 body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_scripts/painless/_context</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        public TResponse ScriptsPainlessContext<TResponse>(
+            ScriptsPainlessContextRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                "_scripts/painless/_context",
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_scripts/painless/_context</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        [MapsApi("scripts_painless_context", "")]
+        public Task<TResponse> ScriptsPainlessContextAsync<TResponse>(
+            ScriptsPainlessContextRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                "_scripts/painless/_context",
+                ctx,
+                null,
                 RequestParams(requestParameters)
             );
 
