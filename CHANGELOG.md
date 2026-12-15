@@ -6,6 +6,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 - Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
 ### Added
+- Added support for multiple inner hits in field collapse. ([#1143](https://github.com/opensearch-project/opensearch-net/pull/1143))
 ### Removed
 ### Fixed
 - Re-enabled three OpenSearch YAML integration tests after validating them against released clusters ([#1144](https://github.com/opensearch-project/opensearch-net/pull/1144))
