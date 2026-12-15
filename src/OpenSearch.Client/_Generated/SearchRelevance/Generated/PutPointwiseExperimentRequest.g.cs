@@ -29,7 +29,7 @@ namespace OpenSearch.Client
 {
     [InterfaceDataContract]
     [ReadAs(typeof(PutPointwiseExperimentRequest))]
-    public interface IPutPointwiseExperimentRequest
+    public interface IPutPointwiseExperimentRequest : IPutExperimentsRequestBody
     {
         [DataMember(Name = "judgmentList")]
         IList<string> JudgmentList { get; set; }
@@ -42,29 +42,26 @@ namespace OpenSearch.Client
 
         [DataMember(Name = "size")]
         int? Size { get; set; }
-
-        [DataMember(Name = "type")]
-        string Type { get; set; }
     }
 
     public class PutPointwiseExperimentRequest : IPutPointwiseExperimentRequest
     {
+        public string Type => "POINTWISE_EVALUATION";
         public IList<string> JudgmentList { get; set; }
         public string QuerySetId { get; set; }
         public IList<string> SearchConfigurationList { get; set; }
         public int? Size { get; set; }
-        public string Type { get; set; }
     }
 
     public class PutPointwiseExperimentRequestDescriptor
         : DescriptorBase<PutPointwiseExperimentRequestDescriptor, IPutPointwiseExperimentRequest>,
             IPutPointwiseExperimentRequest
     {
+        string IPutExperimentsRequestBody.Type => "POINTWISE_EVALUATION";
         IList<string> IPutPointwiseExperimentRequest.JudgmentList { get; set; }
         string IPutPointwiseExperimentRequest.QuerySetId { get; set; }
         IList<string> IPutPointwiseExperimentRequest.SearchConfigurationList { get; set; }
         int? IPutPointwiseExperimentRequest.Size { get; set; }
-        string IPutPointwiseExperimentRequest.Type { get; set; }
 
         public PutPointwiseExperimentRequestDescriptor JudgmentList(IList<string> judgmentList) =>
             Assign(judgmentList, (a, v) => a.JudgmentList = v);
@@ -78,8 +75,5 @@ namespace OpenSearch.Client
 
         public PutPointwiseExperimentRequestDescriptor Size(int? size) =>
             Assign(size, (a, v) => a.Size = v);
-
-        public PutPointwiseExperimentRequestDescriptor Type(string type) =>
-            Assign(type, (a, v) => a.Type = v);
     }
 }

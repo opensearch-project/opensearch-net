@@ -572,11 +572,22 @@ public sealed class AllOfPropertyCollectionPass : INormalizationPass
         var effectiveProps = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
         var inlineRefs = new List<InlinePropertyRef>();
 
-        // Gather properties from allOf inline members (recursive for nested inline allOf)
+        // Gather properties from inline allOf members (recursive for nested inline allOf)
         foreach (var sub in actual.AllOf)
         {
             if (sub.HasReference)
-                continue; // Skip $ref entries — they are base classes, not property mixins
+                continue;
+
+            CollectInlineAllOfProperties(sub.ActualSchema, effectiveProps, inlineRefs, context,
+                new HashSet<JsonSchema>(ReferenceEqualityComparer.Instance));
+        }
+
+        // The generated models have no base class, so properties of $ref bases are flattened in.
+        // They have the lowest priority: a property declared inline or directly overrides a base's.
+        foreach (var sub in actual.AllOf)
+        {
+            if (!sub.HasReference)
+                continue;
 
             CollectInlineAllOfProperties(sub.ActualSchema, effectiveProps, inlineRefs, context,
                 new HashSet<JsonSchema>(ReferenceEqualityComparer.Instance));
@@ -618,8 +629,6 @@ public sealed class AllOfPropertyCollectionPass : INormalizationPass
         // If this inline schema itself has nested allOf, recurse into its inline members
         foreach (var nestedSub in inlineSchema.AllOf)
         {
-            if (nestedSub.HasReference)
-                continue; // nested $ref = base dependency, skip
             CollectInlineAllOfProperties(nestedSub.ActualSchema, target, inlineRefs, context, visited);
         }
 

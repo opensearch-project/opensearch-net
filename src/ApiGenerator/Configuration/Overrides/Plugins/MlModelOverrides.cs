@@ -48,6 +48,13 @@ public sealed class MlModelOverrides : ModelOverridesBase
         "ml._common___ToolName",
     };
 
+    // The hits of a search response are the hand-written IHit<T>: the spec's hit schema only adds
+    // _source to the shared core hit, which IHit<ISource> already models.
+    public override IDictionary<string, string> MappedTypes { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["ml._common___SearchHitsHit"] = "IHit<ISource>",
+    };
+
     public override IDictionary<string, string> RenamedTypes { get; } = BuildRenamedTypes();
 
     // ML node-id arrays. The spec types these items as NodeIds (a request-filter union
@@ -65,6 +72,21 @@ public sealed class MlModelOverrides : ModelOverridesBase
         ["ml._common___ModelProfile.worker_nodes"] = "IList<string>",
         ["ml._common___ModelProfile.target_worker_nodes"] = "IList<string>",
         ["ml.get_task.worker_node"] = "IList<string>",
+
+        // The spec declares hits as an anonymous object that only lists the hits array and relies on
+        // the inherited HitsMetadata for total and max_score, so no named type is generated for it.
+        // The search responses are aliases of ml._common___SearchResponse, so they are keyed by operation.
+        ["ml._common___SearchResponse.hits"] = "IHitsMetadata<ISource>",
+        ["ml._common___SearchModelGroupsResponse.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_agentic_memory.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_agents.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_connectors.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_memory.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_memory_container.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_message.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_model_group.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_models.hits"] = "IHitsMetadata<ISource>",
+        ["ml.search_tasks.hits"] = "IHitsMetadata<ISource>",
     };
 
     private static Dictionary<string, string> BuildRenamedTypes() => new(StringComparer.Ordinal)

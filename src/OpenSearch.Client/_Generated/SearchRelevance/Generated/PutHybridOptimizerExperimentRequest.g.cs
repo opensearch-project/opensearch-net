@@ -29,7 +29,7 @@ namespace OpenSearch.Client
 {
     [InterfaceDataContract]
     [ReadAs(typeof(PutHybridOptimizerExperimentRequest))]
-    public interface IPutHybridOptimizerExperimentRequest
+    public interface IPutHybridOptimizerExperimentRequest : IPutExperimentsRequestBody
     {
         [DataMember(Name = "judgmentList")]
         IList<string> JudgmentList { get; set; }
@@ -42,18 +42,15 @@ namespace OpenSearch.Client
 
         [DataMember(Name = "size")]
         int? Size { get; set; }
-
-        [DataMember(Name = "type")]
-        string Type { get; set; }
     }
 
     public class PutHybridOptimizerExperimentRequest : IPutHybridOptimizerExperimentRequest
     {
+        public string Type => "HYBRID_OPTIMIZER";
         public IList<string> JudgmentList { get; set; }
         public string QuerySetId { get; set; }
         public IList<string> SearchConfigurationList { get; set; }
         public int? Size { get; set; }
-        public string Type { get; set; }
     }
 
     public class PutHybridOptimizerExperimentRequestDescriptor
@@ -63,11 +60,11 @@ namespace OpenSearch.Client
         >,
             IPutHybridOptimizerExperimentRequest
     {
+        string IPutExperimentsRequestBody.Type => "HYBRID_OPTIMIZER";
         IList<string> IPutHybridOptimizerExperimentRequest.JudgmentList { get; set; }
         string IPutHybridOptimizerExperimentRequest.QuerySetId { get; set; }
         IList<string> IPutHybridOptimizerExperimentRequest.SearchConfigurationList { get; set; }
         int? IPutHybridOptimizerExperimentRequest.Size { get; set; }
-        string IPutHybridOptimizerExperimentRequest.Type { get; set; }
 
         public PutHybridOptimizerExperimentRequestDescriptor JudgmentList(
             IList<string> judgmentList
@@ -82,8 +79,5 @@ namespace OpenSearch.Client
 
         public PutHybridOptimizerExperimentRequestDescriptor Size(int? size) =>
             Assign(size, (a, v) => a.Size = v);
-
-        public PutHybridOptimizerExperimentRequestDescriptor Type(string type) =>
-            Assign(type, (a, v) => a.Type = v);
     }
 }
