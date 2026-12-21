@@ -127,6 +127,7 @@ namespace OpenSearch.Client
         void Visit(IScriptQuery query);
 
         void Visit(ISltrQuery query);
+
         void Visit(IScriptScoreQuery query);
 
         void Visit(IGeoPolygonQuery query);
@@ -297,6 +298,7 @@ namespace OpenSearch.Client
         public virtual void Visit(IScriptQuery query) { }
 
         public virtual void Visit(ISltrQuery query) { }
+
         public virtual void Visit(IScriptScoreQuery query) { }
 
         public virtual void Visit(IGeoPolygonQuery query) { }

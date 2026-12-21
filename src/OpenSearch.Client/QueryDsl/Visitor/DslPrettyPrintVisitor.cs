@@ -232,6 +232,7 @@ namespace OpenSearch.Client
         public virtual void Visit(IScriptQuery query) => Write("script");
 
         public virtual void Visit(ISltrQuery query) => Write("sltr");
+
         public virtual void Visit(IScriptScoreQuery query) => Write("script_score");
 
         public virtual void Visit(IRawQuery query) => Write("raw");
