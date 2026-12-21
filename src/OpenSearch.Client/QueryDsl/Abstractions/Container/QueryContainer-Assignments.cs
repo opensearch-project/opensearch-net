@@ -72,6 +72,7 @@ namespace OpenSearch.Client
         private IRawQuery _raw;
         private IRegexpQuery _regexp;
         private IScriptQuery _script;
+        private ISltrQuery _sltr;
         private IScriptScoreQuery _scriptScore;
         private ISimpleQueryStringQuery _simpleQueryString;
         private ISpanContainingQuery _spanContaining;
@@ -321,6 +322,12 @@ namespace OpenSearch.Client
         {
             get => _script;
             set => _script = Set(value);
+        }
+
+        ISltrQuery IQueryContainer.Sltr
+        {
+            get => _sltr;
+            set => _sltr = Set(value);
         }
 
         IScriptScoreQuery IQueryContainer.ScriptScore

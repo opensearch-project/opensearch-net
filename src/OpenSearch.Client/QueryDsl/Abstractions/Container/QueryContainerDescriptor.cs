@@ -489,6 +489,10 @@ namespace OpenSearch.Client
         public QueryContainer Script(Func<ScriptQueryDescriptor<T>, IScriptQuery> selector) =>
             WrapInContainer(selector, (query, container) => container.Script = query);
 
+        /// <inheritdoc cref="ISltrQuery"/>
+        public QueryContainer Sltr(Func<SltrQueryDescriptor<T>, ISltrQuery> selector) =>
+            WrapInContainer(selector, (query, container) => container.Sltr = query);
+
         public QueryContainer ScriptScore(Func<ScriptScoreQueryDescriptor<T>, IScriptScoreQuery> selector) =>
             WrapInContainer(selector, (query, container) => container.ScriptScore = query);
 
