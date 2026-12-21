@@ -27,8 +27,11 @@
 */
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.Serialization;
+using OpenSearch.Net.Utf8Json;
 
 namespace OpenSearch.Client
 {
@@ -50,9 +53,11 @@ namespace OpenSearch.Client
         Field Field { get; set; }
 
         /// <summary>
-        /// It is also possible to expand each collapsed top hits with the `inner_hits` option.
+        /// A single inner hit definition. Setting this replaces any existing inner hit definitions.
+        /// For array-form requests, access and edit the definitions through <see cref="FieldCollapse.InnerHitsDefinitions"/>.
         /// </summary>
         [DataMember(Name = "inner_hits")]
+        [JsonFormatter(typeof(CollapseInnerHitsFormatter))]
         IInnerHits InnerHits { get; set; }
 
         /// <summary>
@@ -74,6 +79,17 @@ namespace OpenSearch.Client
 
         /// <inheritdoc cref="IFieldCollapse.InnerHits" />
         public IInnerHits InnerHits { get; set; }
+
+        /// <summary>
+        /// The inner hit definitions sent as an array. Setting this replaces any existing inner hit definition.
+        /// A null or empty collection clears the inner hits.
+        /// </summary>
+        [IgnoreDataMember]
+        public IReadOnlyCollection<IInnerHits> InnerHitsDefinitions
+        {
+            get => (InnerHits as CollapseInnerHits)?.Definitions;
+            set => InnerHits = CollapseInnerHits.FromDefinitions(value);
+        }
 
         /// <inheritdoc cref="IFieldCollapse.MaxConcurrentGroupSearches" />
         public int? MaxConcurrentGroupSearches { get; set; }
@@ -100,5 +116,23 @@ namespace OpenSearch.Client
         /// <inheritdoc cref="IFieldCollapse.InnerHits" />
         public FieldCollapseDescriptor<T> InnerHits(Func<InnerHitsDescriptor<T>, IInnerHits> selector = null) =>
             Assign(selector.InvokeOrDefault(new InnerHitsDescriptor<T>()), (a, v) => a.InnerHits = v);
+
+        /// <summary>
+        /// Sets multiple inner hit definitions using a separate descriptor for each definition.
+        /// </summary>
+        /// <remarks>A null or empty selector array clears the inner hits.</remarks>
+        /// <exception cref="ArgumentNullException">The selector array contains a null element.</exception>
+        public FieldCollapseDescriptor<T> InnerHitsMany(params Func<InnerHitsDescriptor<T>, IInnerHits>[] selectors)
+        {
+            var definitions = selectors?.Select(selector =>
+            {
+                if (selector == null)
+                    throw new ArgumentNullException(nameof(selectors), "Inner hit selectors cannot contain null elements.");
+
+                return selector(new InnerHitsDescriptor<T>());
+            }).ToArray();
+
+            return Assign(CollapseInnerHits.FromDefinitions(definitions), (a, v) => a.InnerHits = v);
+        }
     }
 }
