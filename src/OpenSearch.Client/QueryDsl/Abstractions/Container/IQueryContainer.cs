@@ -149,6 +149,10 @@ namespace OpenSearch.Client
         [DataMember(Name = "script")]
         IScriptQuery Script { get; set; }
 
+        /// <inheritdoc cref="ISltrQuery"/>
+        [DataMember(Name = "sltr")]
+        ISltrQuery Sltr { get; set; }
+
         /// <inheritdoc cref="IScriptScoreQuery"/>
         [DataMember(Name = "script_score")]
         IScriptScoreQuery ScriptScore { get; set; }
