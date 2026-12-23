@@ -39,6 +39,8 @@ else if (Model is ObjectModel objectModel)
     var name  = objectModel.CsharpName;
     var descBase = $"DescriptorBase<{name}Descriptor, {iface}>";
     var isOpen = objectModel.AllowAdditionalProperties;
+    var disc = objectModel.Discriminator;
+    var ifaceDecl = disc == null ? iface : iface + " : " + disc.BaseInterface;
     if (isOpen)
     {
 @:    [JsonFormatter(typeof(OpenObjectFormatter<@name, @iface>))]
@@ -49,7 +51,7 @@ else if (Model is ObjectModel objectModel)
     {
 @:    [InterfaceDataContract]
 @:    [ReadAs(typeof(@name))]
-@:    public interface @iface
+@:    public interface @Raw(ifaceDecl)
     }
 @:    {
     foreach (var p in objectModel.Properties)
@@ -65,6 +67,11 @@ else if (Model is ObjectModel objectModel)
 @:
 @:    public class @name : @iface
 @:    {
+    if (disc != null)
+    {
+        var discProp = $"public string {disc.CsharpName} => {disc.Literal};";
+@:        @Raw(discProp)
+    }
     foreach (var p in objectModel.Properties)
     {
 @:        public @Raw(p.CsharpType) @p.CsharpName { get; set; }
@@ -77,6 +84,11 @@ else if (Model is ObjectModel objectModel)
 @:
 @:    public class @(name)Descriptor : @Raw(descBase), @iface
 @:    {
+    if (disc != null)
+    {
+        var discImpl = $"string {disc.BaseInterface}.{disc.CsharpName} => {disc.Literal};";
+@:        @Raw(discImpl)
+    }
     foreach (var p in objectModel.Properties)
     {
         var ifaceProp = $"{iface}.{p.CsharpName}";

@@ -1,0 +1,195 @@
+@using System
+@using System.Linq
+@using ApiGenerator.Domain.Code.HighLevel.Models
+@inherits ApiGenerator.CodeTemplatePage<DiscriminatedBodyModel>
+@{ await IncludeGeneratorNotice(); }
+@{
+    var m = Model;
+    var iface = m.InterfaceName;
+    var request = m.RequestCsharpName;
+    var requestIface = "I" + request;
+    var bodyFormatter = m.CsharpName + "Formatter";
+    var bodyConverter = m.CsharpName + "Converter";
+    var discKey = m.DiscriminatorWireName;
+    var discProp = m.DiscriminatorCsharpName;
+    var formatterAttr = "[JsonFormatter(typeof(" + bodyFormatter + "))]";
+    var converterAttr = "[System.Text.Json.Serialization.JsonConverter(typeof(" + bodyConverter + "))]";
+    var bodyFormatterDecl = bodyFormatter + " : IJsonFormatter<" + iface + ">";
+    var requestFormatterDecl = request + "Formatter : IJsonFormatter<" + requestIface + ">";
+    var bodyConverterDecl = bodyConverter + " : System.Text.Json.Serialization.JsonConverter<" + iface + ">";
+    var requestConverterDecl = request + "Converter : System.Text.Json.Serialization.JsonConverter<" + requestIface + ">";
+    var reqFormatterRead = "new " + request + " { Body = formatterResolver.GetFormatter<" + iface + ">().Deserialize(ref reader, formatterResolver) };";
+    var reqFormatterWrite = "formatterResolver.GetFormatter<" + iface + ">().Serialize(ref writer, value.Body, formatterResolver);";
+    var reqConverterRead = "new " + request + " { Body = System.Text.Json.JsonSerializer.Deserialize<" + iface + ">(ref reader, options) };";
+}
+using System;
+using System.Runtime.Serialization;
+using OpenSearch.Net.Utf8Json;
+
+namespace OpenSearch.Client
+{
+    /// <summary>Base interface for the variants of the <c>@request</c> body, discriminated by <c>@discKey</c>.</summary>
+    @Raw(formatterAttr)
+    @Raw(converterAttr)
+    public interface @iface
+    {
+        [DataMember(Name = "@discKey")]
+        string @discProp { get; }
+    }
+
+    internal class @Raw(bodyFormatterDecl)
+    {
+        public @iface Deserialize(ref JsonReader reader, IJsonFormatterResolver formatterResolver)
+        {
+            if (reader.GetCurrentJsonToken() != JsonToken.BeginObject)
+            {
+                reader.ReadNextBlock();
+                return null;
+            }
+
+            var segment = reader.ReadNextBlockSegment();
+            var probe = new JsonReader(segment.Array, segment.Offset);
+            string discriminator = null;
+            var count = 0;
+            while (probe.ReadIsInObject(ref count))
+            {
+                if (probe.ReadPropertyName() == "@discKey")
+                {
+                    discriminator = probe.ReadString();
+                    break;
+                }
+
+                probe.ReadNextBlock();
+            }
+
+            var segmentReader = new JsonReader(segment.Array, segment.Offset);
+            switch (discriminator)
+            {
+@foreach (var v in m.Variants)
+{
+    var caseLabel = "case \"" + v.Key + "\":";
+    var read = "return formatterResolver.GetFormatter<" + v.Model.CsharpName + ">().Deserialize(ref segmentReader, formatterResolver);";
+<text>                @Raw(caseLabel)
+                    @Raw(read)
+</text>
+}
+                default:
+                    return null;
+            }
+        }
+
+        public void Serialize(ref JsonWriter writer, @iface value, IJsonFormatterResolver formatterResolver)
+        {
+            if (value == null)
+            {
+                writer.WriteNull();
+                return;
+            }
+
+            switch (value.@discProp)
+            {
+@foreach (var v in m.Variants)
+{
+    var caseLabel = "case \"" + v.Key + "\":";
+    var write = "formatterResolver.GetFormatter<" + v.Model.InterfaceName + ">().Serialize(ref writer, (" + v.Model.InterfaceName + ")value, formatterResolver);";
+<text>                @Raw(caseLabel)
+                    @Raw(write)
+                    break;
+</text>
+}
+                default:
+                    formatterResolver.GetFormatter<object>().Serialize(ref writer, value, formatterResolver);
+                    break;
+            }
+        }
+    }
+
+    internal class @Raw(requestFormatterDecl)
+    {
+        public @requestIface Deserialize(ref JsonReader reader, IJsonFormatterResolver formatterResolver) =>
+            @Raw(reqFormatterRead)
+
+        public void Serialize(ref JsonWriter writer, @requestIface value, IJsonFormatterResolver formatterResolver)
+        {
+            if (value?.Body == null)
+            {
+                writer.WriteBeginObject();
+                writer.WriteEndObject();
+                return;
+            }
+
+            @Raw(reqFormatterWrite)
+        }
+    }
+
+    internal class @Raw(bodyConverterDecl)
+    {
+        public override @iface Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        {
+            if (reader.TokenType == System.Text.Json.JsonTokenType.Null)
+                return null;
+
+            using var doc = System.Text.Json.JsonDocument.ParseValue(ref reader);
+            var root = doc.RootElement;
+            if (root.ValueKind != System.Text.Json.JsonValueKind.Object || !root.TryGetProperty("@discKey", out var discriminator))
+                return null;
+
+            switch (discriminator.GetString())
+            {
+@foreach (var v in m.Variants)
+{
+    var caseLabel = "case \"" + v.Key + "\":";
+    var read = "return System.Text.Json.JsonSerializer.Deserialize<" + v.Model.CsharpName + ">(root.GetRawText(), options);";
+<text>                @Raw(caseLabel)
+                    @Raw(read)
+</text>
+}
+                default:
+                    return null;
+            }
+        }
+
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, @iface value, System.Text.Json.JsonSerializerOptions options)
+        {
+            if (value == null)
+            {
+                writer.WriteNullValue();
+                return;
+            }
+
+            switch (value.@discProp)
+            {
+@foreach (var v in m.Variants)
+{
+    var caseLabel = "case \"" + v.Key + "\":";
+    var write = "System.Text.Json.JsonSerializer.Serialize(writer, (" + v.Model.InterfaceName + ")value, options);";
+<text>                @Raw(caseLabel)
+                    @Raw(write)
+                    break;
+</text>
+}
+                default:
+                    System.Text.Json.JsonSerializer.Serialize(writer, value, value.GetType(), options);
+                    break;
+            }
+        }
+    }
+
+    internal class @Raw(requestConverterDecl)
+    {
+        public override @requestIface Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options) =>
+            @Raw(reqConverterRead)
+
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, @requestIface value, System.Text.Json.JsonSerializerOptions options)
+        {
+            if (value?.Body == null)
+            {
+                writer.WriteStartObject();
+                writer.WriteEndObject();
+                return;
+            }
+
+            System.Text.Json.JsonSerializer.Serialize(writer, value.Body, options);
+        }
+    }
+}

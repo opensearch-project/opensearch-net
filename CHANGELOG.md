@@ -23,6 +23,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Added a `.NET format` GitHub Actions workflow that runs `dotnet format --verify-no-changes` on pushes and pull requests to `main`
 - Added `HttpConnection.CreateDefaultSocketsHttpHandler(settings)` to build a `SocketsHttpHandler` from connection settings, for use as the primary handler of an `HttpClient` passed to `HttpConnection(Func<RequestData, HttpClient>)` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
 - Added `HttpConnection.CreateDefaultHttpMessageHandler(settings)` to build the default `HttpMessageHandler` for connection settings, returning `SocketsHttpHandler` on .NET Core 2.1+ and `HttpClientHandler` otherwise. The default `HttpConnection` still uses `HttpClientHandler` ([#1087](https://github.com/opensearch-project/opensearch-net/pull/1087))
+- Added code generation of request bodies that are a `oneOf` with a `discriminator`, with one generated type per variant ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
 - Added the `security.create_action_groups` and `security.create_role_mappings` low-level APIs (`CreateActionGroups`, `CreateRoleMappings`), from the latest OpenSearch API specification ([#1090](https://github.com/opensearch-project/opensearch-net/pull/1090))
 ### Removed
 ### Fixed
@@ -30,6 +31,8 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Fixed the code generator emitting an undefined `Ishards` type for properties that reference a schema through a `$ref` alias ([#1122](https://github.com/opensearch-project/opensearch-net/pull/1122))
 - Fixed `OpenSearch.Net.Auth.AwsSigV4` throwing `MissingMethodException` on AWSSDK.Core 4.1.x by calling `AWSSDKUtils.CompressSpaces(string, bool)` explicitly ([#1110](https://github.com/opensearch-project/opensearch-net/pull/1110))
 - Fixed CI discovering no tests in the custom xunit test projects by pinning `xunit.runner.visualstudio` back to 2.8.2 for them ([#1123](https://github.com/opensearch-project/opensearch-net/pull/1123))
+- Fixed the code generator changing high-level method signatures when a new route leaves no path part on every route of an API ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
+- Fixed the code generator choosing an alias path such as `/{index}/_setting/{name}` over the path that has the same parts ([#1124](https://github.com/opensearch-project/opensearch-net/pull/1124))
 ### Dependencies
 - Bumps `FSharp.Core` from 10.1.401 to 11.0.101 ([#1094](https://github.com/opensearch-project/opensearch-net/pull/1094), [#1107](https://github.com/opensearch-project/opensearch-net/pull/1107))
 - Bumps `JetBrains.Annotations` from 2024.3.0 to 2026.2.0 ([#1086](https://github.com/opensearch-project/opensearch-net/pull/1086))

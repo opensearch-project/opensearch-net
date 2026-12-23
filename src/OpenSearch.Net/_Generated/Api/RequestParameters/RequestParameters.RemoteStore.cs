@@ -52,6 +52,14 @@ using System.Text;
 // ReSharper disable once CheckNamespace
 namespace OpenSearch.Net.Specification.RemoteStoreApi
 {
+    /// <summary>Request options for Metadata</summary>
+    public partial class MetadataRequestParameters : RequestParameters<MetadataRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "remote_store.metadata";
+    }
+
     /// <summary>Request options for Restore <para>https://docs.opensearch.org/latest/tuning-your-cluster/availability-and-recovery/remote-store/index/#restoring-from-a-backup</para></summary>
     public partial class RestoreRequestParameters : RequestParameters<RestoreRequestParameters>
     {
@@ -72,6 +80,21 @@ namespace OpenSearch.Net.Specification.RemoteStoreApi
         {
             get => Q<bool?>("wait_for_completion");
             set => Q("wait_for_completion", value);
+        }
+    }
+
+    /// <summary>Request options for Stats</summary>
+    public partial class StatsRequestParameters : RequestParameters<StatsRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "remote_store.stats";
+
+        /// <summary>Whether to return statistics only from the local node.</summary>
+        public bool? Local
+        {
+            get => Q<bool?>("local");
+            set => Q("local", value);
         }
     }
 }

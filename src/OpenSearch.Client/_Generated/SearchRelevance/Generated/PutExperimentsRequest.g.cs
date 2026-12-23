@@ -20,62 +20,58 @@
 //      Windows     :   build.bat codegen
 //
 // -----------------------------------------------
+using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using OpenSearch.Net;
+using OpenSearch.Net.Utf8Json;
 
 namespace OpenSearch.Client
 {
     /// <remarks>Supported by OpenSearch servers of version 3.1 or greater.</remarks>
+    [JsonFormatter(typeof(PutExperimentsRequestFormatter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(PutExperimentsRequestConverter))]
     public partial interface IPutExperimentsRequest
     {
-        [DataMember(Name = "judgmentList")]
-        IList<string> JudgmentList { get; set; }
-
-        [DataMember(Name = "querySetId")]
-        string QuerySetId { get; set; }
-
-        [DataMember(Name = "searchConfigurationList")]
-        IList<string> SearchConfigurationList { get; set; }
-
-        [DataMember(Name = "size")]
-        int? Size { get; set; }
-
-        [DataMember(Name = "type")]
-        string Type { get; set; }
+        IPutExperimentsRequestBody Body { get; set; }
     }
 
     public partial class PutExperimentsRequest
     {
         /// <summary>Minimum OpenSearch version required for this API.</summary>
         public const string MinimumServerVersion = "3.1";
-        public IList<string> JudgmentList { get; set; }
-        public string QuerySetId { get; set; }
-        public IList<string> SearchConfigurationList { get; set; }
-        public int? Size { get; set; }
-        public string Type { get; set; }
+        public IPutExperimentsRequestBody Body { get; set; }
     }
 
     public partial class PutExperimentsDescriptor
     {
-        IList<string> IPutExperimentsRequest.JudgmentList { get; set; }
-        string IPutExperimentsRequest.QuerySetId { get; set; }
-        IList<string> IPutExperimentsRequest.SearchConfigurationList { get; set; }
-        int? IPutExperimentsRequest.Size { get; set; }
-        string IPutExperimentsRequest.Type { get; set; }
+        IPutExperimentsRequestBody IPutExperimentsRequest.Body { get; set; }
 
-        public PutExperimentsDescriptor JudgmentList(IList<string> judgmentList) =>
-            Assign(judgmentList, (a, v) => a.JudgmentList = v);
+        public PutExperimentsDescriptor Body(IPutExperimentsRequestBody body) =>
+            Assign(body, (a, v) => a.Body = v);
 
-        public PutExperimentsDescriptor QuerySetId(string querySetId) =>
-            Assign(querySetId, (a, v) => a.QuerySetId = v);
+        public PutExperimentsDescriptor PutHybridOptimizerExperiment(
+            Func<
+                PutHybridOptimizerExperimentRequestDescriptor,
+                IPutHybridOptimizerExperimentRequest
+            > selector
+        ) =>
+            Assign(selector, (a, v) =>
+                a.Body = v?.Invoke(new PutHybridOptimizerExperimentRequestDescriptor())
+            );
 
-        public PutExperimentsDescriptor SearchConfigurationList(
-            IList<string> searchConfigurationList
-        ) => Assign(searchConfigurationList, (a, v) => a.SearchConfigurationList = v);
+        public PutExperimentsDescriptor PutPointwiseExperiment(
+            Func<PutPointwiseExperimentRequestDescriptor, IPutPointwiseExperimentRequest> selector
+        ) =>
+            Assign(selector, (a, v) =>
+                a.Body = v?.Invoke(new PutPointwiseExperimentRequestDescriptor())
+            );
 
-        public PutExperimentsDescriptor Size(int? size) => Assign(size, (a, v) => a.Size = v);
-
-        public PutExperimentsDescriptor Type(string type) => Assign(type, (a, v) => a.Type = v);
+        public PutExperimentsDescriptor PutPairwiseExperiment(
+            Func<PutPairwiseExperimentRequestDescriptor, IPutPairwiseExperimentRequest> selector
+        ) =>
+            Assign(selector, (a, v) =>
+                a.Body = v?.Invoke(new PutPairwiseExperimentRequestDescriptor())
+            );
     }
 }

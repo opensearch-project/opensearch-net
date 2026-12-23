@@ -526,6 +526,49 @@ namespace OpenSearch.Net.Specification.SnapshotApi
                 RequestParams(requestParameters)
             );
 
+        /// <summary>GET on /_snapshot/{repository}/{snapshot}/{index}/_status <para>https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</para></summary>
+        /// <param name="repository">The name of the repository containing the snapshot.</param>
+        /// <param name="snapshot">A comma-separated list of snapshot names.</param>
+        /// <param name="index">A comma-separated list of index names for which to return snapshot status information.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.17.0 or greater.</remarks>
+        public TResponse Status<TResponse>(
+            string repository,
+            string snapshot,
+            string index,
+            SnapshotStatusRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                Url($"_snapshot/{repository:repository}/{snapshot:snapshot}/{index:index}/_status"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_snapshot/{repository}/{snapshot}/{index}/_status <para>https://docs.opensearch.org/latest/api-reference/snapshots/get-snapshot-status/</para></summary>
+        /// <param name="repository">The name of the repository containing the snapshot.</param>
+        /// <param name="snapshot">A comma-separated list of snapshot names.</param>
+        /// <param name="index">A comma-separated list of index names for which to return snapshot status information.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 2.17.0 or greater.</remarks>
+        [MapsApi("snapshot.status", "repository, snapshot, index")]
+        public Task<TResponse> StatusAsync<TResponse>(
+            string repository,
+            string snapshot,
+            string index,
+            SnapshotStatusRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                Url($"_snapshot/{repository:repository}/{snapshot:snapshot}/{index:index}/_status"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
         /// <summary>POST on /_snapshot/{repository}/_verify <para>https://docs.opensearch.org/latest/api-reference/snapshots/verify-snapshot-repository/</para></summary>
         /// <param name="repository">The name of the repository containing the snapshot.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>

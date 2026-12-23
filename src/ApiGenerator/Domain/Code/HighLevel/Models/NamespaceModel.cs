@@ -50,6 +50,27 @@ public sealed class NamespaceModel
             resolver,
             new SchemaNormalizer(resolver.Schemas).Normalize(doc, explicitlyOpenSchemaIds));
 
+    internal static List<ModelProperty> BuildProperties(
+        string schemaId, IEnumerable<KeyValuePair<string, NJsonSchema.JsonSchema>> properties,
+        IReadOnlySet<string> requiredNames, IModelOverrides plugin, ModelTypeResolver resolver) =>
+        properties
+            .OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p =>
+            {
+                var typeRef = resolver.ResolveTypeRef(p.Value);
+                var csharpType = plugin.ResolvePropertyTypeOverride("", p.Key, schemaId) ?? typeRef.ToCsharp();
+
+                return new ModelProperty(
+                    WireName: p.Key,
+                    CsharpName: ToPascal(p.Key),
+                    CsharpType: csharpType,
+                    Type: typeRef,
+                    IsRequired: requiredNames.Contains(p.Key),
+                    Description: p.Value.ActualSchema.Description,
+                    VersionAdded: null);
+            })
+            .ToList();
+
     /// <summary>
     /// Core build path. Production supplies the single document-scoped normalization result.
     /// </summary>
@@ -103,28 +124,7 @@ public sealed class NamespaceModel
                 ? normalizedReq.RequiredProperties
                 : (IReadOnlySet<string>)new HashSet<string>(StringComparer.Ordinal);
 
-            var props = propSource
-                .OrderBy(p => p.Key, StringComparer.Ordinal)
-                .Select(p =>
-                {
-                    var typeRef = resolver.ResolveTypeRef(p.Value);
-                    var csharpType = typeRef.ToCsharp();
-
-                    // Global schema-scoped property type override
-                    var overrideType = plugin.ResolvePropertyTypeOverride("", p.Key, id);
-                    if (overrideType != null)
-                        csharpType = overrideType;
-
-                    return new ModelProperty(
-                        WireName: p.Key,
-                        CsharpName: ToPascal(p.Key),
-                        CsharpType: csharpType,
-                        Type: typeRef,
-                        IsRequired: requiredNames.Contains(p.Key),
-                        Description: p.Value.ActualSchema.Description,
-                        VersionAdded: null);
-                })
-                .ToList();
+            var props = BuildProperties(id, propSource, requiredNames, plugin, resolver);
             allModels.TryAdd(id, new ObjectModel(id, resolver.CsharpTypeName(id), props, isOpen));
         }
 
