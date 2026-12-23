@@ -262,102 +262,32 @@ namespace OpenSearch.Client
                 key => (settings.DefaultFieldNameInferrer ?? (p => p))(key)));
         }
 
-        // An empty/absent/whitespace-only response stream must deserialize to default (the legacy Utf8Json engine
-        // returned null for empty input). System.Text.Json throws "The input does not contain any JSON tokens" on such
-        // input, so read the stream fully and treat a blank payload as default. The CanSeek/Length==0 check alone missed
-        // non-seekable network streams (e.g. the HEAD used by Ping) and whitespace-only bodies.
-        private static byte[] ReadToArray(Stream stream)
+        public object Deserialize(Type type, Stream stream) =>
+            SystemTextJsonStreamDeserializer.Deserialize(type, stream, _options);
+
+        public T Deserialize<T>(Stream stream) =>
+            SystemTextJsonStreamDeserializer.Deserialize<T>(stream, _options);
+
+        public Task<object> DeserializeAsync(Type type, Stream stream, CancellationToken cancellationToken = default) =>
+            SystemTextJsonStreamDeserializer.DeserializeAsync(type, stream, _options, cancellationToken);
+
+        public Task<T> DeserializeAsync<T>(Stream stream, CancellationToken cancellationToken = default) =>
+            SystemTextJsonStreamDeserializer.DeserializeAsync<T>(stream, _options, cancellationToken);
+
+        // MultiGet and MultiSearch need a per-request converter carrying the originating document types.
+        private JsonSerializerOptions CreateOptionsWithConverter(System.Text.Json.Serialization.JsonConverter converter)
         {
-            if (stream == null || stream == Stream.Null)
-                return Array.Empty<byte>();
-
-            using var ms = new MemoryStream();
-            stream.CopyTo(ms);
-            return ms.ToArray();
-        }
-
-        private static async Task<byte[]> ReadToArrayAsync(Stream stream, CancellationToken cancellationToken)
-        {
-            if (stream == null || stream == Stream.Null)
-                return Array.Empty<byte>();
-
-            using var ms = new MemoryStream();
-            await stream.CopyToAsync(ms, 81920, cancellationToken).ConfigureAwait(false);
-            return ms.ToArray();
-        }
-
-        private static bool IsBlank(byte[] bytes)
-        {
-            if (bytes == null || bytes.Length == 0)
-                return true;
-
-            foreach (var b in bytes)
-            {
-                if (b != (byte)' ' && b != (byte)'\t' && b != (byte)'\n' && b != (byte)'\r')
-                    return false;
-            }
-
-            return true;
-        }
-
-        public T Deserialize<T>(Stream stream)
-        {
-            var bytes = ReadToArray(stream);
-            return IsBlank(bytes) ? default : JsonSerializer.Deserialize<T>(bytes, _options);
-        }
-
-        public object Deserialize(Type type, Stream stream)
-        {
-            var bytes = ReadToArray(stream);
-            // A blank body deserializes to the type's default. For a value type that is its boxed default (e.g. 0),
-            // not null, so the caller can unbox it — matching the low-level SystemTextJsonSerializer.
-            if (IsBlank(bytes))
-                return type.IsValueType ? Activator.CreateInstance(type) : null;
-
-            return JsonSerializer.Deserialize(bytes, type, _options);
-        }
-
-        public async Task<T> DeserializeAsync<T>(Stream stream, CancellationToken cancellationToken = default)
-        {
-            var bytes = await ReadToArrayAsync(stream, cancellationToken).ConfigureAwait(false);
-            return IsBlank(bytes) ? default : JsonSerializer.Deserialize<T>(bytes, _options);
-        }
-
-        public async Task<object> DeserializeAsync(Type type, Stream stream, CancellationToken cancellationToken = default)
-        {
-            var bytes = await ReadToArrayAsync(stream, cancellationToken).ConfigureAwait(false);
-            if (IsBlank(bytes))
-                return type.IsValueType ? Activator.CreateInstance(type) : null;
-
-            return JsonSerializer.Deserialize(bytes, type, _options);
-        }
-
-        // Deserialize using a clone of the configured options with one additional per-request converter prepended so it
-        // wins for its target type. Used by response builders (MultiGet/MultiSearch) that need a converter carrying the
-        // originating request's document types — the STJ analogue of the legacy CreateStateful path.
-        internal T DeserializeWithConverter<T>(System.Text.Json.Serialization.JsonConverter converter, Stream stream)
-        {
-            var bytes = ReadToArray(stream);
-            if (IsBlank(bytes))
-                return default;
-
             var options = new JsonSerializerOptions(_options);
             options.Converters.Insert(0, converter);
-            return JsonSerializer.Deserialize<T>(bytes, options);
+            return options;
         }
 
-        internal async Task<T> DeserializeWithConverterAsync<T>(
-            System.Text.Json.Serialization.JsonConverter converter, Stream stream, CancellationToken cancellationToken = default)
-        {
-            var bytes = await ReadToArrayAsync(stream, cancellationToken).ConfigureAwait(false);
-            if (IsBlank(bytes))
-                return default;
+        internal T DeserializeWithConverter<T>(System.Text.Json.Serialization.JsonConverter converter, Stream stream) =>
+            SystemTextJsonStreamDeserializer.Deserialize<T>(stream, CreateOptionsWithConverter(converter));
 
-            var options = new JsonSerializerOptions(_options);
-            options.Converters.Insert(0, converter);
-            return JsonSerializer.Deserialize<T>(bytes, options);
-        }
-
+        internal Task<T> DeserializeWithConverterAsync<T>(
+            System.Text.Json.Serialization.JsonConverter converter, Stream stream, CancellationToken cancellationToken = default) =>
+            SystemTextJsonStreamDeserializer.DeserializeAsync<T>(stream, CreateOptionsWithConverter(converter), cancellationToken);
         // Note: like the legacy DefaultHighLevelSerializer (Utf8Json had no indentation), the high-level serializer
         // does not honour SerializationFormatting.Indented — request/response bodies are always compact. Only the
         // null-data early return is added, to match the low-level serializer (write nothing rather than "null").

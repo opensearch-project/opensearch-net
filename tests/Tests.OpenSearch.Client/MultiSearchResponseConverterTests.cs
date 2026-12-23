@@ -6,8 +6,11 @@
 */
 
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using FluentAssertions;
 using OpenSearch.Client;
 using OpenSearch.OpenSearch.Xunit.XunitPlumbing;
@@ -87,6 +90,21 @@ namespace Tests.OpenSearch.Client.Serialization
             response.Responses.Should().HaveCount(2);
             response.Responses["a"].Should().BeOfType<SearchResponse<DocA>>();
             response.Responses["b"].Should().BeOfType<SearchResponse<DocB>>();
+        }
+
+        [U]
+        public async Task DeserializeAsync_UsesRequestSpecificDocumentTypes()
+        {
+            var serializer = new SystemTextJsonHighLevelSerializer(new ConnectionSettings());
+            var converter = new MultiSearchResponseConverter(Request(("a", typeof(DocA)), ("b", typeof(DocB))));
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(@"{""took"":9,""responses"":[{""took"":1},{""took"":2}]}"));
+
+            var response = await serializer.DeserializeWithConverterAsync<MultiSearchResponse>(converter, stream);
+
+            response.Took.Should().Be(9);
+            response.Responses["a"].Should().BeOfType<SearchResponse<DocA>>();
+            response.Responses["b"].Should().BeOfType<SearchResponse<DocB>>();
+            stream.CanRead.Should().BeTrue();
         }
 
         [U]

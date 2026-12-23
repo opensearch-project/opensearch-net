@@ -5,7 +5,11 @@
 * compatible open source license.
 */
 
+using System;
 using System.IO;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Text;
 using FluentAssertions;
 using OpenSearch.Client;
@@ -22,6 +26,136 @@ namespace Tests.OpenSearch.Client.Serialization
     /// </summary>
     public class SystemTextJsonHighLevelSerializerTests
     {
+        [U]
+        public async Task SerializersStreamLargeResponsesWithoutAllocatingTheBody()
+        {
+            const int bodySize = 8 * 1024 * 1024;
+            foreach (var serializer in Serializers())
+            {
+                // Warm up the contract before measuring. The generated body is large, but the result is small.
+                using var warmup = new ResponseStream("42", 0, "");
+                serializer.Deserialize<int>(warmup).Should().Be(42);
+
+                using var sync = new ResponseStream("42", bodySize, "");
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                var syncResult = serializer.Deserialize(typeof(int), sync);
+                var syncAllocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+                using var asyncStream = new ResponseStream("42", bodySize, "");
+                before = GC.GetAllocatedBytesForCurrentThread();
+                // The synthetic stream completes its reads inline, so the allocation measurement stays on this thread.
+                var asyncResult = await serializer.DeserializeAsync<int>(asyncStream);
+                var asyncAllocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+                syncResult.Should().Be(42);
+                asyncResult.Should().Be(42);
+                syncAllocated.Should().BeLessThan(bodySize / 4);
+                asyncAllocated.Should().BeLessThan(bodySize / 4);
+                sync.LargestRead.Should().BeLessThan(64 * 1024);
+                asyncStream.LargestRead.Should().BeLessThan(64 * 1024);
+            }
+        }
+
+        [U]
+        public async Task SerializersDistinguishBlankBodiesFromMalformedJson()
+        {
+            foreach (var serializer in Serializers())
+            {
+                serializer.Deserialize<string>(null).Should().BeNull();
+                (await serializer.DeserializeAsync(typeof(int), Stream.Null)).Should().Be(0);
+
+                using var empty = new ResponseStream("", 0, "");
+                serializer.Deserialize(typeof(string), empty).Should().BeNull();
+
+                using var blank = new ResponseStream("\t\r\n", 128 * 1024, "");
+                (await serializer.DeserializeAsync<int>(blank)).Should().Be(0);
+
+                using var padded = new ResponseStream("", 128 * 1024, "42");
+                serializer.Deserialize<int>(padded).Should().Be(42);
+
+                using var malformed = new ResponseStream("", 32 * 1024, "[");
+                Func<Task> deserializeMalformed = () => serializer.DeserializeAsync(typeof(int[]), malformed);
+                await deserializeMalformed.Should().ThrowAsync<JsonException>();
+
+                using var canceled = new ResponseStream("", 128 * 1024, "");
+                Func<Task> deserializeCanceled = () => serializer.DeserializeAsync<int>(canceled, new CancellationToken(true));
+                await deserializeCanceled.Should().ThrowAsync<OperationCanceledException>();
+            }
+        }
+
+        private static IOpenSearchSerializer[] Serializers() =>
+            new IOpenSearchSerializer[]
+            {
+                SystemTextJsonSerializer.Instance,
+                new SystemTextJsonHighLevelSerializer(new ConnectionSettings())
+            };
+
+        // A non-seekable stream that generates padding without allocating an input buffer.
+        private sealed class ResponseStream : Stream
+        {
+            private readonly byte[] _prefix;
+            private readonly byte[] _suffix;
+            private int _padding;
+            private int _position;
+
+            internal ResponseStream(string prefix, int padding, string suffix)
+            {
+                _prefix = Encoding.UTF8.GetBytes(prefix);
+                _padding = padding;
+                _suffix = Encoding.UTF8.GetBytes(suffix);
+            }
+
+            internal int LargestRead { get; private set; }
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position
+            {
+                get => throw new NotSupportedException();
+                set => throw new NotSupportedException();
+            }
+
+            public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+            public override int Read(Span<byte> buffer)
+            {
+                LargestRead = Math.Max(LargestRead, buffer.Length);
+                if (_position < _prefix.Length)
+                {
+                    var count = Math.Min(buffer.Length, _prefix.Length - _position);
+                    _prefix.AsSpan(_position, count).CopyTo(buffer);
+                    _position += count;
+                    return count;
+                }
+
+                if (_padding > 0)
+                {
+                    var count = Math.Min(buffer.Length, _padding);
+                    buffer.Slice(0, count).Fill((byte)' ');
+                    _padding -= count;
+                    return count;
+                }
+
+                var offset = _position - _prefix.Length;
+                var remaining = Math.Min(buffer.Length, _suffix.Length - offset);
+                _suffix.AsSpan(offset, remaining).CopyTo(buffer);
+                _position += remaining;
+                return remaining;
+            }
+
+            public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return new ValueTask<int>(Read(buffer.Span));
+            }
+
+            public override void Flush() => throw new NotSupportedException();
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        }
+
         public class Doc
         {
             public string FirstName { get; set; }
