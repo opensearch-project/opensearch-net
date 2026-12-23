@@ -31,12 +31,16 @@ namespace OpenSearch.Client
     [ReadAs(typeof(ScoreNormalization))]
     public interface IScoreNormalization
     {
+        [DataMember(Name = "parameters")]
+        IScoreNormalizationParameters Parameters { get; set; }
+
         [DataMember(Name = "technique")]
         ScoreNormalizationTechnique? Technique { get; set; }
     }
 
     public class ScoreNormalization : IScoreNormalization
     {
+        public IScoreNormalizationParameters Parameters { get; set; }
         public ScoreNormalizationTechnique? Technique { get; set; }
     }
 
@@ -44,7 +48,11 @@ namespace OpenSearch.Client
         : DescriptorBase<ScoreNormalizationDescriptor, IScoreNormalization>,
             IScoreNormalization
     {
+        IScoreNormalizationParameters IScoreNormalization.Parameters { get; set; }
         ScoreNormalizationTechnique? IScoreNormalization.Technique { get; set; }
+
+        public ScoreNormalizationDescriptor Parameters(IScoreNormalizationParameters parameters) =>
+            Assign(parameters, (a, v) => a.Parameters = v);
 
         public ScoreNormalizationDescriptor Technique(ScoreNormalizationTechnique? technique) =>
             Assign(technique, (a, v) => a.Technique = v);

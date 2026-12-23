@@ -52,6 +52,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "protocol")]
         public ConnectorProtocol? Protocol { get; internal set; }
 
+        [DataMember(Name = "provisioned_by")]
+        public string ProvisionedBy { get; internal set; }
+
         [DataMember(Name = "version")]
         public string Version { get; internal set; }
     }

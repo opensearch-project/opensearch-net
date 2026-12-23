@@ -299,27 +299,26 @@ namespace OpenSearch.Client
     {
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesClose;
 
-        /// <summary>/{index}/_close</summary>
-        /// <param name="index">this parameter is required</param>
-        public CloseIndexDescriptor(Indices index)
-            : base(r => r.Required("index", index)) { }
-
-        /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
-        [SerializationConstructor]
-        protected CloseIndexDescriptor()
+        /// <summary>/_close</summary>
+        public CloseIndexDescriptor()
             : base() { }
+
+        /// <summary>/{index}/_close</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public CloseIndexDescriptor(Indices index)
+            : base(r => r.Optional("index", index)) { }
 
         // values part of the url path
         Indices ICloseIndexRequest.Index => Self.RouteValues.Get<Indices>("index");
 
         /// <summary>A comma-separated list or wildcard expression of index names used to limit the request.</summary>
         public CloseIndexDescriptor Index(Indices index) =>
-            Assign(index, (a, v) => a.RouteValues.Required("index", v));
+            Assign(index, (a, v) => a.RouteValues.Optional("index", v));
 
         /// <summary>a shortcut into calling Index(typeof(TOther))</summary>
         public CloseIndexDescriptor Index<TOther>()
             where TOther : class =>
-            Assign(typeof(TOther), (a, v) => a.RouteValues.Required("index", (Indices)v));
+            Assign(typeof(TOther), (a, v) => a.RouteValues.Optional("index", (Indices)v));
 
         /// <summary>A shortcut into calling Index(Indices.All)</summary>
         public CloseIndexDescriptor AllIndices() => Index(Indices.All);
@@ -692,16 +691,21 @@ namespace OpenSearch.Client
     {
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesAliasExists;
 
+        /// <summary>/{index}/_alias</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public AliasExistsDescriptor(Indices index)
+            : base(r => r.Optional("index", index)) { }
+
         /// <summary>/{index}/_alias/{name}</summary>
         /// <param name="index">Optional, accepts null</param>
-        /// <param name="name">this parameter is required</param>
+        /// <param name="name">Optional, accepts null</param>
         public AliasExistsDescriptor(Indices index, Names name)
-            : base(r => r.Optional("index", index).Required("name", name)) { }
+            : base(r => r.Optional("index", index).Optional("name", name)) { }
 
         /// <summary>/_alias/{name}</summary>
-        /// <param name="name">this parameter is required</param>
+        /// <param name="name">Optional, accepts null</param>
         public AliasExistsDescriptor(Names name)
-            : base(r => r.Required("name", name)) { }
+            : base(r => r.Optional("name", name)) { }
 
         /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
         [SerializationConstructor]
@@ -723,6 +727,10 @@ namespace OpenSearch.Client
 
         /// <summary>A shortcut into calling Index(Indices.All)</summary>
         public AliasExistsDescriptor AllIndices() => Index(Indices.All);
+
+        /// <summary>A comma-separated list of aliases to check. Supports wildcards (<c>*</c>).</summary>
+        public AliasExistsDescriptor Name(Names name) =>
+            Assign(name, (a, v) => a.RouteValues.Optional("name", v));
 
         // Request parameters
         /// <summary>If <c>false</c>, the request returns an error if any wildcard expression, index alias, or <c>_all</c> value targets only missing or closed indexes. This behavior applies even if the request targets other open indexes.</summary>
@@ -1287,7 +1295,7 @@ namespace OpenSearch.Client
         public GetIndexSettingsDescriptor(Indices index)
             : base(r => r.Optional("index", index)) { }
 
-        /// <summary>/{index}/_settings/{name}</summary>
+        /// <summary>/{index}/_setting/{name}</summary>
         /// <param name="index">Optional, accepts null</param>
         /// <param name="name">Optional, accepts null</param>
         public GetIndexSettingsDescriptor(Indices index, Names name)
@@ -1410,27 +1418,26 @@ namespace OpenSearch.Client
     {
         internal override ApiUrls ApiUrls => ApiUrlsLookups.IndicesOpen;
 
-        /// <summary>/{index}/_open</summary>
-        /// <param name="index">this parameter is required</param>
-        public OpenIndexDescriptor(Indices index)
-            : base(r => r.Required("index", index)) { }
-
-        /// <summary>Used for serialization purposes, making sure we have a parameterless constructor</summary>
-        [SerializationConstructor]
-        protected OpenIndexDescriptor()
+        /// <summary>/_open</summary>
+        public OpenIndexDescriptor()
             : base() { }
+
+        /// <summary>/{index}/_open</summary>
+        /// <param name="index">Optional, accepts null</param>
+        public OpenIndexDescriptor(Indices index)
+            : base(r => r.Optional("index", index)) { }
 
         // values part of the url path
         Indices IOpenIndexRequest.Index => Self.RouteValues.Get<Indices>("index");
 
         /// <summary>A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (<c>*</c>). By default, you must explicitly name the indexes you using to limit the request. To limit a request using <c>_all</c>, <c>*</c>, or other wildcard expressions, change the <c>action.destructive_requires_name</c> setting to false. You can update this setting in the <c>opensearch.yml</c> file or using the cluster update settings API.</summary>
         public OpenIndexDescriptor Index(Indices index) =>
-            Assign(index, (a, v) => a.RouteValues.Required("index", v));
+            Assign(index, (a, v) => a.RouteValues.Optional("index", v));
 
         /// <summary>a shortcut into calling Index(typeof(TOther))</summary>
         public OpenIndexDescriptor Index<TOther>()
             where TOther : class =>
-            Assign(typeof(TOther), (a, v) => a.RouteValues.Required("index", (Indices)v));
+            Assign(typeof(TOther), (a, v) => a.RouteValues.Optional("index", (Indices)v));
 
         /// <summary>A shortcut into calling Index(Indices.All)</summary>
         public OpenIndexDescriptor AllIndices() => Index(Indices.All);

@@ -498,7 +498,10 @@ namespace OpenSearch.Net
             set => Q("ignore_unavailable", value);
         }
 
-        /// <summary>Specify the keep alive for point in time.</summary>
+        /// <summary>
+        /// Specify the keep alive for point in time. Each search against the PIT restarts it, and a search cannot shorten it. It cannot exceed the
+        /// <c>point_in_time.max_keep_alive</c> cluster setting (24 hours by default).
+        /// </summary>
         public TimeSpan KeepAlive
         {
             get => Q<TimeSpan>("keep_alive");
@@ -1156,6 +1159,14 @@ namespace OpenSearch.Net
             get => Q<string[]>("stored_fields");
             set => Q("stored_fields", value);
         }
+    }
+
+    /// <summary>Request options for Favicon</summary>
+    public partial class FaviconRequestParameters : RequestParameters<FaviconRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "favicon";
     }
 
     /// <summary>Request options for FieldCapabilities <para>https://docs.opensearch.org/latest/mappings/supported-field-types/alias/#using-aliases-in-field-capabilities-api-operations</para></summary>
@@ -1993,6 +2004,22 @@ namespace OpenSearch.Net
         public override HttpMethod DefaultHttpMethod => HttpMethod.POST;
         public override bool SupportsBody => true;
         public override string OperationName => "render_search_template";
+    }
+
+    /// <summary>Request options for ScriptsPainlessContext</summary>
+    public partial class ScriptsPainlessContextRequestParameters
+        : RequestParameters<ScriptsPainlessContextRequestParameters>
+    {
+        public override HttpMethod DefaultHttpMethod => HttpMethod.GET;
+        public override bool SupportsBody => false;
+        public override string OperationName => "scripts_painless_context";
+
+        /// <summary>The script context for which to return detailed Painless allowlist information. If omitted, returns the names of all contexts.</summary>
+        public string Context
+        {
+            get => Q<string>("context");
+            set => Q("context", value);
+        }
     }
 
     /// <summary>Request options for ExecutePainlessScript <para>https://docs.opensearch.org/latest/api-reference/script-apis/exec-script/</para></summary>

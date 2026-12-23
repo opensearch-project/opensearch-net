@@ -204,5 +204,66 @@ namespace OpenSearch.Net.Specification.ListApi
                 null,
                 RequestParams(requestParameters)
             );
+
+        /// <summary>GET on /_list/wlm_stats, /_list/wlm_stats/{node_id}/stats, /_list/wlm_stats/{node_id}/stats/{workload_group_id}, /_list/wlm_stats/stats/{workload_group_id}</summary>
+        /// <param name="nodeId">A comma-separated list of node IDs or names used to limit the returned statistics.</param>
+        /// <param name="workloadGroupId">A comma-separated list of workload group IDs used to limit the returned statistics. Use &lt;c&gt;_all&lt;/c&gt; to return statistics for every workload group.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.1.0 or greater.</remarks>
+        public TResponse WlmStats<TResponse>(
+            string nodeId = null,
+            string workloadGroupId = null,
+            WlmStatsRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                nodeId == null && workloadGroupId == null ? "_list/wlm_stats"
+                    : nodeId != null && workloadGroupId == null
+                        ? Url($"_list/wlm_stats/{nodeId:nodeId}/stats")
+                    : nodeId != null && workloadGroupId != null
+                        ? Url(
+                            $"_list/wlm_stats/{nodeId:nodeId}/stats/{workloadGroupId:workloadGroupId}"
+                        )
+                    : nodeId == null && workloadGroupId != null
+                        ? Url($"_list/wlm_stats/stats/{workloadGroupId:workloadGroupId}")
+                    : throw new ArgumentException(
+                        "No path of WlmStats takes exactly the given parts (node_id, workload_group_id)"
+                    ),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_list/wlm_stats, /_list/wlm_stats/{node_id}/stats, /_list/wlm_stats/{node_id}/stats/{workload_group_id}, /_list/wlm_stats/stats/{workload_group_id}</summary>
+        /// <param name="nodeId">A comma-separated list of node IDs or names used to limit the returned statistics.</param>
+        /// <param name="workloadGroupId">A comma-separated list of workload group IDs used to limit the returned statistics. Use &lt;c&gt;_all&lt;/c&gt; to return statistics for every workload group.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.1.0 or greater.</remarks>
+        [MapsApi("list.wlm_stats", "node_id, workload_group_id")]
+        public Task<TResponse> WlmStatsAsync<TResponse>(
+            string nodeId = null,
+            string workloadGroupId = null,
+            WlmStatsRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                nodeId == null && workloadGroupId == null ? "_list/wlm_stats"
+                    : nodeId != null && workloadGroupId == null
+                        ? Url($"_list/wlm_stats/{nodeId:nodeId}/stats")
+                    : nodeId != null && workloadGroupId != null
+                        ? Url(
+                            $"_list/wlm_stats/{nodeId:nodeId}/stats/{workloadGroupId:workloadGroupId}"
+                        )
+                    : nodeId == null && workloadGroupId != null
+                        ? Url($"_list/wlm_stats/stats/{workloadGroupId:workloadGroupId}")
+                    : throw new ArgumentException(
+                        "No path of WlmStats takes exactly the given parts (node_id, workload_group_id)"
+                    ),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
     }
 }
