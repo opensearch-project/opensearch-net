@@ -4,7 +4,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased]
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
-- Stream response bodies directly into both System.Text.Json serializers.
+- Stream response bodies directly into both System.Text.Json serializers. ([#1148](https://github.com/opensearch-project/opensearch-net/pull/1148))
 - Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
 ### Added
 - Added support for multiple inner hits in field collapse. ([#1143](https://github.com/opensearch-project/opensearch-net/pull/1143))
