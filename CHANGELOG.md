@@ -13,7 +13,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Re-enabled three OpenSearch YAML integration tests after validating them against released clusters ([#1144](https://github.com/opensearch-project/opensearch-net/pull/1144))
 - Temporarily skipped four unreleased OpenSearch YAML integration tests for `indices.describe_settings` until the API is available in the generated client ([#1138](https://github.com/opensearch-project/opensearch-net/pull/1138))
 ### Dependencies
-- Bumps `YamlDotNet` from 16.3.0 to 18.1.1 to address CVE-2026-142212 ([#1136](https://github.com/opensearch-project/opensearch-net/pull/1136))
+- Bumps `YamlDotNet` from 16.3.0 to 18.1.2 to address CVE-2026-142212 ([#1147](https://github.com/opensearch-project/opensearch-net/pull/1147))
 
 ## [2.4.0]
 ### ⚠️ Breaking Changes ⚠️
