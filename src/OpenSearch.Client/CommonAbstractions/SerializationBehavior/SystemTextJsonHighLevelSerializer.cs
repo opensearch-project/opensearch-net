@@ -32,6 +32,9 @@ namespace OpenSearch.Client
         // the STJ analogue of the legacy formatterResolver.GetConnectionSettings() path.
         internal IConnectionSettingsValues Settings { get; }
 
+        internal T Deserialize<T>(ref Utf8JsonReader reader) =>
+            JsonSerializer.Deserialize<T>(ref reader, _options);
+
         public SystemTextJsonHighLevelSerializer(IConnectionSettingsValues settings)
         {
             Settings = settings;

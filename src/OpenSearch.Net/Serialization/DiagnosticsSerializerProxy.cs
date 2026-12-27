@@ -96,6 +96,9 @@ namespace OpenSearch.Net
         // The wrapped serializer, so callers (e.g. per-request response builders) can branch on the concrete engine.
         internal IOpenSearchSerializer InnerSerializer => _serializer;
 
+        internal IDisposable DiagnoseDeserialize() =>
+            DiagnosticSource.Diagnose(DiagnosticSources.Serializer.Deserialize, _state);
+
         public object Deserialize(Type type, Stream stream)
         {
             using (DiagnosticSource.Diagnose(DiagnosticSources.Serializer.Deserialize, _state))
@@ -105,7 +108,7 @@ namespace OpenSearch.Net
 
         public T Deserialize<T>(Stream stream)
         {
-            using (DiagnosticSource.Diagnose(DiagnosticSources.Serializer.Deserialize, _state))
+            using (DiagnoseDeserialize())
                 return _serializer.Deserialize<T>(stream);
         }
 
