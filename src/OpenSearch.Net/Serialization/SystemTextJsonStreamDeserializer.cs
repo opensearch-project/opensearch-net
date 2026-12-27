@@ -106,13 +106,15 @@ namespace OpenSearch.Net
             internal void ReadUntilContentOrEnd()
             {
                 var buffer = new byte[4096];
-                while (!_hasContent && Read(buffer, 0, buffer.Length) > 0) { }
+                while (!_hasContent && Read(buffer, 0, buffer.Length) > 0)
+                { }
             }
 
             internal async Task ReadUntilContentOrEndAsync(CancellationToken cancellationToken)
             {
                 var buffer = new byte[4096];
-                while (!_hasContent && await ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false) > 0) { }
+                while (!_hasContent && await ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false) > 0)
+                { }
             }
 
             private Stream BeginRead()
