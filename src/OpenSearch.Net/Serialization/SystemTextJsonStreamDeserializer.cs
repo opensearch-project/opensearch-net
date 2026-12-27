@@ -19,7 +19,7 @@ namespace OpenSearch.Net
             Deserialize<T>(stream, options, null);
 
         internal static object Deserialize(Type type, Stream stream, JsonSerializerOptions options) =>
-            Deserialize<object>(stream, options, type);
+            Deserialize<object>(stream, options, type ?? throw new ArgumentNullException(nameof(type)));
 
         private static T Deserialize<T>(Stream stream, JsonSerializerOptions options, Type runtimeType)
         {
@@ -37,6 +37,14 @@ namespace OpenSearch.Net
             {
                 return DefaultValue<T>(runtimeType);
             }
+            catch (Exception ex) when (IsMetadataFailure(ex, response))
+            {
+                response.ReadUntilContentOrEnd();
+                if (response.IsBlank)
+                    return DefaultValue<T>(runtimeType);
+
+                throw;
+            }
         }
 
         internal static Task<T> DeserializeAsync<T>(
@@ -45,7 +53,9 @@ namespace OpenSearch.Net
 
         internal static Task<object> DeserializeAsync(
             Type type, Stream stream, JsonSerializerOptions options, CancellationToken cancellationToken) =>
-            DeserializeAsync<object>(stream, options, cancellationToken, type);
+            type == null
+                ? Task.FromException<object>(new ArgumentNullException(nameof(type)))
+                : DeserializeAsync<object>(stream, options, cancellationToken, type);
 
         private static async Task<T> DeserializeAsync<T>(
             Stream stream, JsonSerializerOptions options, CancellationToken cancellationToken, Type runtimeType)
@@ -64,7 +74,19 @@ namespace OpenSearch.Net
             {
                 return DefaultValue<T>(runtimeType);
             }
+            catch (Exception ex) when (IsMetadataFailure(ex, response))
+            {
+                await response.ReadUntilContentOrEndAsync(cancellationToken).ConfigureAwait(false);
+                if (response.IsBlank)
+                    return DefaultValue<T>(runtimeType);
+
+                throw;
+            }
         }
+
+        // JSON metadata can fail before the first read. Check for a blank body only on that path.
+        private static bool IsMetadataFailure(Exception exception, BlankTrackingStream response) =>
+            !response.ReadStarted && exception is InvalidOperationException or NotSupportedException or ArgumentException;
 
         private static T DefaultValue<T>(Type runtimeType) =>
             runtimeType?.IsValueType == true ? (T)Activator.CreateInstance(runtimeType) : default;
@@ -79,6 +101,26 @@ namespace OpenSearch.Net
 
             internal BlankTrackingStream(Stream stream) => _stream = stream;
 
+            internal bool ReadStarted { get; private set; }
+
+            internal void ReadUntilContentOrEnd()
+            {
+                var buffer = new byte[4096];
+                while (!_hasContent && Read(buffer, 0, buffer.Length) > 0) { }
+            }
+
+            internal async Task ReadUntilContentOrEndAsync(CancellationToken cancellationToken)
+            {
+                var buffer = new byte[4096];
+                while (!_hasContent && await ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false) > 0) { }
+            }
+
+            private Stream BeginRead()
+            {
+                ReadStarted = true;
+                return _stream;
+            }
+
             internal bool IsBlank => _endOfStream && !_hasContent;
 
             public override bool CanRead => _stream.CanRead;
@@ -92,21 +134,21 @@ namespace OpenSearch.Net
             }
 
             public override int Read(byte[] buffer, int offset, int count) =>
-                TrackRead(buffer.AsSpan(offset, _stream.Read(buffer, offset, count)), count);
+                TrackRead(buffer.AsSpan(offset, BeginRead().Read(buffer, offset, count)), count);
 
             public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
             {
-                var read = await _stream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
+                var read = await BeginRead().ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
                 return TrackRead(buffer.AsSpan(offset, read), count);
             }
 
 #if !NETSTANDARD2_0
             public override int Read(Span<byte> buffer) =>
-                TrackRead(buffer.Slice(0, _stream.Read(buffer)), buffer.Length);
+                TrackRead(buffer.Slice(0, BeginRead().Read(buffer)), buffer.Length);
 
             public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
             {
-                var read = await _stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                var read = await BeginRead().ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
                 return TrackRead(buffer.Span.Slice(0, read), buffer.Length);
             }
 #endif

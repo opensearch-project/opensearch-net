@@ -83,6 +83,51 @@ namespace Tests.OpenSearch.Client.Serialization
             }
         }
 
+        [U]
+        public async Task RuntimeTypeOverloadsRejectNullType()
+        {
+            foreach (var serializer in Serializers())
+            {
+                using var sync = new ResponseStream("42", 0, "");
+                Action deserialize = () => serializer.Deserialize(null, sync);
+                deserialize.Should().Throw<ArgumentNullException>().WithParameterName("type");
+
+                using var asyncStream = new ResponseStream("42", 0, "");
+                Func<Task> deserializeAsync = () => serializer.DeserializeAsync(null, asyncStream);
+                (await deserializeAsync.Should().ThrowAsync<ArgumentNullException>()).WithParameterName("type");
+            }
+        }
+
+        [U]
+        public async Task SerializersReturnDefaultForBlankBodiesWithInvalidMetadata()
+        {
+            foreach (var serializer in Serializers())
+            {
+                using var empty = new ResponseStream("", 0, "");
+                serializer.Deserialize(typeof(InvalidConverterModel), empty).Should().BeNull();
+
+                using var blank = new ResponseStream("\t\r\n", 16 * 1024, "");
+                serializer.Deserialize<InvalidConverterModel>(blank).Should().BeNull();
+
+                using var emptyAsync = new ResponseStream("", 0, "");
+                (await serializer.DeserializeAsync<InvalidConverterModel>(emptyAsync)).Should().BeNull();
+
+                using var blankAsync = new ResponseStream("\t\r\n", 16 * 1024, "");
+                (await serializer.DeserializeAsync(typeof(InvalidConverterModel), blankAsync)).Should().BeNull();
+
+                using var nonempty = new ResponseStream("", 16 * 1024, "{}");
+                Action deserialize = () => serializer.Deserialize<InvalidConverterModel>(nonempty);
+                deserialize.Should().Throw<InvalidOperationException>();
+
+                using var nonemptyAsync = new ResponseStream("", 16 * 1024, "{}");
+                Func<Task> deserializeAsync = () => serializer.DeserializeAsync<InvalidConverterModel>(nonemptyAsync);
+                await deserializeAsync.Should().ThrowAsync<InvalidOperationException>();
+            }
+        }
+
+        [System.Text.Json.Serialization.JsonConverter(typeof(object))]
+        private sealed class InvalidConverterModel { }
+
         private static IOpenSearchSerializer[] Serializers() =>
             new IOpenSearchSerializer[]
             {
