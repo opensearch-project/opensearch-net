@@ -5,6 +5,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
 - Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
+- Replaced the `Dependabot PR actions` workflow, which failed on every Dependabot PR, with `.github/changelog-dependencies.py`, which adds the `### Dependencies` entries from git history when a release is prepared ([#1153](https://github.com/opensearch-project/opensearch-net/pull/1153))
 ### Added
 - Added support for multiple inner hits in field collapse. ([#1143](https://github.com/opensearch-project/opensearch-net/pull/1143))
 - Added support for the Learning to Rank plugin's `sltr` query. ([#1146](https://github.com/opensearch-project/opensearch-net/pull/1146))
@@ -14,6 +15,12 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Temporarily skipped four unreleased OpenSearch YAML integration tests for `indices.describe_settings` until the API is available in the generated client ([#1138](https://github.com/opensearch-project/opensearch-net/pull/1138))
 ### Dependencies
 - Bumps `YamlDotNet` from 16.3.0 to 18.1.1 to address CVE-2026-142212 ([#1136](https://github.com/opensearch-project/opensearch-net/pull/1136))
+- Bumps `FSharp.Data` from 8.2.0 to 8.2.1 ([#1132](https://github.com/opensearch-project/opensearch-net/pull/1132))
+- Bumps `CSharpier.Core` from 1.4.1 to 1.4.2 ([#1131](https://github.com/opensearch-project/opensearch-net/pull/1131))
+- Bumps `AWSSDK.Core` from 4.1.1.2 to 4.1.1.3 ([#1130](https://github.com/opensearch-project/opensearch-net/pull/1130))
+- Bumps `YamlDotNet` from 18.1.1 to 18.1.2 ([#1147](https://github.com/opensearch-project/opensearch-net/pull/1147))
+- Bumps `Markdig` from 1.6.0 to 1.7.0 ([#1151](https://github.com/opensearch-project/opensearch-net/pull/1151))
+- Bumps `Microsoft.Extensions.Caching.Memory` from 11.0.0 to 11.0.1 ([#1141](https://github.com/opensearch-project/opensearch-net/pull/1141))
 
 ## [2.4.0]
 ### ⚠️ Breaking Changes ⚠️

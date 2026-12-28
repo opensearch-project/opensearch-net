@@ -33,14 +33,20 @@ Repositories create consistent release labels, such as `v1.0.0`, `v1.1.0` and `v
 
 The release process is standard across repositories in this org and is run by a release manager volunteering from amongst [MAINTAINERS](MAINTAINERS.md).
 
-1. Identify the commit to release and create a tag on it, pushing to the upstream repo:
+1. Dependency update PRs (Dependabot, Mend) are merged without a CHANGELOG entry. Before releasing, add their entries under `## [Unreleased]` -> `### Dependencies` and include the result in the release PR:
+```
+python3 .github/changelog-dependencies.py          # preview
+python3 .github/changelog-dependencies.py --write  # update CHANGELOG.md
+```
+The script reads package version changes in `*.props`, `*.csproj` and `*.fsproj` since the latest `v*` tag (override with `--since <ref>`), merges repeated bumps of one package into one line, and skips PRs already linked in the Unreleased section. Review the lines and add context by hand where needed, such as a CVE or a target-framework exception.
+2. Identify the commit to release and create a tag on it, pushing to the upstream repo:
 ```
 git fetch origin
 git tag <tag-name> <commit-sha>
 git push origin <tag-name>
 ```
-2. The [release-drafter.yml](.github/workflows/release-drafter.yml) will be automatically kicked off. Before creating a release, this workflow creates a GitHub issue asking for approval from the [maintainers](MAINTAINERS.md). The maintainers need to approve in order to continue the workflow run.
-3. Once approved, a pre-release will be created.
-4. This pre-release triggers the [jenkins release workflow](https://build.ci.opensearch.org/job/opensearch-net-release) as a result of which the client is released on [Nuget.org](https://www.nuget.org/profiles/opensearchproject). Please note that the release workflow is triggered only if created release is in pre-release state.
-5. Once the above release workflow is successful, it creates a GitHub issue requesting maintainers to manually publish the pre-release to release on GitHub.
-6. Increment the version to next iteration. See [example](https://github.com/opensearch-project/opensearch-net/pull/93).
+3. The [release-drafter.yml](.github/workflows/release-drafter.yml) will be automatically kicked off. Before creating a release, this workflow creates a GitHub issue asking for approval from the [maintainers](MAINTAINERS.md). The maintainers need to approve in order to continue the workflow run.
+4. Once approved, a pre-release will be created.
+5. This pre-release triggers the [jenkins release workflow](https://build.ci.opensearch.org/job/opensearch-net-release) as a result of which the client is released on [Nuget.org](https://www.nuget.org/profiles/opensearchproject). Please note that the release workflow is triggered only if created release is in pre-release state.
+6. Once the above release workflow is successful, it creates a GitHub issue requesting maintainers to manually publish the pre-release to release on GitHub.
+7. Increment the version to next iteration. See [example](https://github.com/opensearch-project/opensearch-net/pull/93).
