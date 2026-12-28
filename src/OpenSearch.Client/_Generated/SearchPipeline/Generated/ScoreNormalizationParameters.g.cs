@@ -28,40 +28,25 @@ using OpenSearch.Net.Utf8Json;
 namespace OpenSearch.Client
 {
     [InterfaceDataContract]
-    [ReadAs(typeof(SearchHits))]
-    public interface ISearchHits
+    [ReadAs(typeof(ScoreNormalizationParameters))]
+    public interface IScoreNormalizationParameters
     {
-        [DataMember(Name = "hits")]
-        IList<ISearchHitsHit> Hits { get; set; }
-
-        [DataMember(Name = "max_score")]
-        float? MaxScore { get; set; }
-
-        [DataMember(Name = "total")]
-        IHitsTotal Total { get; set; }
+        [DataMember(Name = "rank_constant")]
+        int? RankConstant { get; set; }
     }
 
-    public class SearchHits : ISearchHits
+    public class ScoreNormalizationParameters : IScoreNormalizationParameters
     {
-        public IList<ISearchHitsHit> Hits { get; set; }
-        public float? MaxScore { get; set; }
-        public IHitsTotal Total { get; set; }
+        public int? RankConstant { get; set; }
     }
 
-    public class SearchHitsDescriptor
-        : DescriptorBase<SearchHitsDescriptor, ISearchHits>,
-            ISearchHits
+    public class ScoreNormalizationParametersDescriptor
+        : DescriptorBase<ScoreNormalizationParametersDescriptor, IScoreNormalizationParameters>,
+            IScoreNormalizationParameters
     {
-        IList<ISearchHitsHit> ISearchHits.Hits { get; set; }
-        float? ISearchHits.MaxScore { get; set; }
-        IHitsTotal ISearchHits.Total { get; set; }
+        int? IScoreNormalizationParameters.RankConstant { get; set; }
 
-        public SearchHitsDescriptor Hits(IList<ISearchHitsHit> hits) =>
-            Assign(hits, (a, v) => a.Hits = v);
-
-        public SearchHitsDescriptor MaxScore(float? maxScore) =>
-            Assign(maxScore, (a, v) => a.MaxScore = v);
-
-        public SearchHitsDescriptor Total(IHitsTotal total) => Assign(total, (a, v) => a.Total = v);
+        public ScoreNormalizationParametersDescriptor RankConstant(int? rankConstant) =>
+            Assign(rankConstant, (a, v) => a.RankConstant = v);
     }
 }

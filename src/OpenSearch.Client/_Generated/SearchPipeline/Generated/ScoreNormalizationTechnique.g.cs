@@ -35,5 +35,11 @@ namespace OpenSearch.Client
 
         [EnumMember(Value = "min_max")]
         MinMax,
+
+        [EnumMember(Value = "rrf")]
+        Rrf,
+
+        [EnumMember(Value = "z_score")]
+        ZScore,
     }
 }

@@ -34,8 +34,14 @@ namespace OpenSearch.Client
         [DataMember(Name = "algorithm")]
         public string Algorithm { get; internal set; }
 
+        [DataMember(Name = "connector_id")]
+        public string ConnectorId { get; internal set; }
+
         [DataMember(Name = "created_time")]
         public long? CreatedTime { get; internal set; }
+
+        [DataMember(Name = "description")]
+        public string Description { get; internal set; }
 
         [DataMember(Name = "is_hidden")]
         public bool? IsHidden { get; internal set; }
@@ -69,6 +75,9 @@ namespace OpenSearch.Client
 
         [DataMember(Name = "name")]
         public string Name { get; internal set; }
+
+        [DataMember(Name = "provisioned_by")]
+        public string ProvisionedBy { get; internal set; }
 
         [DataMember(Name = "total_chunks")]
         public long? TotalChunks { get; internal set; }

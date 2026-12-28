@@ -53,6 +53,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "name")]
         string Name { get; set; }
 
+        [DataMember(Name = "provisioned_by")]
+        string ProvisionedBy { get; set; }
+
         [DataMember(Name = "url")]
         string Url { get; set; }
 
@@ -72,6 +75,7 @@ namespace OpenSearch.Client
         public ModelFormat? ModelFormat { get; set; }
         public Id ModelGroupId { get; set; }
         public string Name { get; set; }
+        public string ProvisionedBy { get; set; }
         public string Url { get; set; }
         public string Version { get; set; }
     }
@@ -86,6 +90,7 @@ namespace OpenSearch.Client
         ModelFormat? IRegisterModelRequest.ModelFormat { get; set; }
         Id IRegisterModelRequest.ModelGroupId { get; set; }
         string IRegisterModelRequest.Name { get; set; }
+        string IRegisterModelRequest.ProvisionedBy { get; set; }
         string IRegisterModelRequest.Url { get; set; }
         string IRegisterModelRequest.Version { get; set; }
 
@@ -111,6 +116,9 @@ namespace OpenSearch.Client
             Assign(modelGroupId, (a, v) => a.ModelGroupId = v);
 
         public RegisterModelDescriptor Name(string name) => Assign(name, (a, v) => a.Name = v);
+
+        public RegisterModelDescriptor ProvisionedBy(string provisionedBy) =>
+            Assign(provisionedBy, (a, v) => a.ProvisionedBy = v);
 
         public RegisterModelDescriptor Url(string url) => Assign(url, (a, v) => a.Url = v);
 

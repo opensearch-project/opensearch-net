@@ -49,6 +49,9 @@ namespace OpenSearch.Client
         [DataMember(Name = "protocol")]
         ConnectorProtocol? Protocol { get; set; }
 
+        [DataMember(Name = "provisioned_by")]
+        string ProvisionedBy { get; set; }
+
         [DataMember(Name = "version")]
         int? Version { get; set; }
     }
@@ -62,6 +65,7 @@ namespace OpenSearch.Client
         public string Name { get; set; }
         public IParameters Parameters { get; set; }
         public ConnectorProtocol? Protocol { get; set; }
+        public string ProvisionedBy { get; set; }
         public int? Version { get; set; }
     }
 
@@ -74,6 +78,7 @@ namespace OpenSearch.Client
         string ICreateConnectorRequest.Name { get; set; }
         IParameters ICreateConnectorRequest.Parameters { get; set; }
         ConnectorProtocol? ICreateConnectorRequest.Protocol { get; set; }
+        string ICreateConnectorRequest.ProvisionedBy { get; set; }
         int? ICreateConnectorRequest.Version { get; set; }
 
         public CreateConnectorDescriptor Actions(IList<IMLAction> actions) =>
@@ -95,6 +100,9 @@ namespace OpenSearch.Client
 
         public CreateConnectorDescriptor Protocol(ConnectorProtocol? protocol) =>
             Assign(protocol, (a, v) => a.Protocol = v);
+
+        public CreateConnectorDescriptor ProvisionedBy(string provisionedBy) =>
+            Assign(provisionedBy, (a, v) => a.ProvisionedBy = v);
 
         public CreateConnectorDescriptor Version(int? version) =>
             Assign(version, (a, v) => a.Version = v);

@@ -251,7 +251,7 @@ namespace OpenSearch.Net.Specification.SecurityApi
 
         /// <summary>PUT on /_plugins/_security/api/actiongroups/{action_group} <para>https://docs.opensearch.org/latest/security/access-control/api/#create-action-group</para></summary>
         /// <param name="actionGroup">The name of the action group to create or replace.</param>
-        /// <param name="body"></param>
+        /// <param name="body">The common properties of an action group.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
         public TResponse CreateActionGroup<TResponse>(
             string actionGroup,
@@ -268,7 +268,7 @@ namespace OpenSearch.Net.Specification.SecurityApi
 
         /// <summary>PUT on /_plugins/_security/api/actiongroups/{action_group} <para>https://docs.opensearch.org/latest/security/access-control/api/#create-action-group</para></summary>
         /// <param name="actionGroup">The name of the action group to create or replace.</param>
-        /// <param name="body"></param>
+        /// <param name="body">The common properties of an action group.</param>
         /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
         [MapsApi("security.create_action_group", "action_group, body")]
         public Task<TResponse> CreateActionGroupAsync<TResponse>(
@@ -351,6 +351,41 @@ namespace OpenSearch.Net.Specification.SecurityApi
             DoRequestAsync<TResponse>(
                 PUT,
                 "_plugins/_security/api/allowlist",
+                ctx,
+                body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_plugins/_security/api/apitokens</summary>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse CreateApiKey<TResponse>(
+            PostData body,
+            CreateApiKeyRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                POST,
+                "_plugins/_security/api/apitokens",
+                body,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>POST on /_plugins/_security/api/apitokens</summary>
+        /// <param name="body"></param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("security.create_api_key", "body")]
+        public Task<TResponse> CreateApiKeyAsync<TResponse>(
+            PostData body,
+            CreateApiKeyRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                POST,
+                "_plugins/_security/api/apitokens",
                 ctx,
                 body,
                 RequestParams(requestParameters)
@@ -639,6 +674,41 @@ namespace OpenSearch.Net.Specification.SecurityApi
             DoRequestAsync<TResponse>(
                 DELETE,
                 Url($"_plugins/_security/api/actiongroups/{actionGroup:actionGroup}"),
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>DELETE on /_plugins/_security/api/apitokens/{id}</summary>
+        /// <param name="id">The unique identifier of the API key to revoke.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse DeleteApiKey<TResponse>(
+            string id,
+            DeleteApiKeyRequestParameters requestParameters = null
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                DELETE,
+                Url($"_plugins/_security/api/apitokens/{id:id}"),
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>DELETE on /_plugins/_security/api/apitokens/{id}</summary>
+        /// <param name="id">The unique identifier of the API key to revoke.</param>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("security.delete_api_key", "id")]
+        public Task<TResponse> DeleteApiKeyAsync<TResponse>(
+            string id,
+            DeleteApiKeyRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                DELETE,
+                Url($"_plugins/_security/api/apitokens/{id:id}"),
                 ctx,
                 null,
                 RequestParams(requestParameters)
@@ -1122,6 +1192,35 @@ namespace OpenSearch.Net.Specification.SecurityApi
             DoRequestAsync<TResponse>(
                 GET,
                 "_plugins/_security/api/allowlist",
+                ctx,
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_plugins/_security/api/apitokens</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        public TResponse GetApiKeys<TResponse>(GetApiKeysRequestParameters requestParameters = null)
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequest<TResponse>(
+                GET,
+                "_plugins/_security/api/apitokens",
+                null,
+                RequestParams(requestParameters)
+            );
+
+        /// <summary>GET on /_plugins/_security/api/apitokens</summary>
+        /// <param name="requestParameters">Request specific configuration such as querystring parameters &amp; request specific connection settings.</param>
+        /// <remarks>Supported by OpenSearch servers of version 3.7.0 or greater.</remarks>
+        [MapsApi("security.get_api_keys", "")]
+        public Task<TResponse> GetApiKeysAsync<TResponse>(
+            GetApiKeysRequestParameters requestParameters = null,
+            CancellationToken ctx = default
+        )
+            where TResponse : class, IOpenSearchResponse, new() =>
+            DoRequestAsync<TResponse>(
+                GET,
+                "_plugins/_security/api/apitokens",
                 ctx,
                 null,
                 RequestParams(requestParameters)
