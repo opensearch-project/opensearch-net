@@ -8,6 +8,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 - Added support for multiple inner hits in field collapse. ([#1143](https://github.com/opensearch-project/opensearch-net/pull/1143))
 - Added support for the Learning to Rank plugin's `sltr` query. ([#1146](https://github.com/opensearch-project/opensearch-net/pull/1146))
+- Added `ZeroTermsQuery` to `MatchPhraseQuery`. ([#TBD](https://github.com/opensearch-project/opensearch-net/pull/TBD))
 ### Removed
 ### Fixed
 - Re-enabled three OpenSearch YAML integration tests after validating them against released clusters ([#1144](https://github.com/opensearch-project/opensearch-net/pull/1144))
