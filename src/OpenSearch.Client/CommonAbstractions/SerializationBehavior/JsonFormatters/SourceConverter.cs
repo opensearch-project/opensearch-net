@@ -40,7 +40,7 @@ namespace OpenSearch.Client
             }
 
             using var doc = JsonDocument.ParseValue(ref reader);
-            var bytes = System.Text.Encoding.UTF8.GetBytes(doc.RootElement.GetRawText());
+            var bytes = doc.RootElement.GetRawUtf8Bytes();
             using var ms = Settings.MemoryStreamFactory.Create(bytes);
             return sourceSerializer.Deserialize<T>(ms);
         }

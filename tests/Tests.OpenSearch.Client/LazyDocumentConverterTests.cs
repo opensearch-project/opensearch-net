@@ -44,6 +44,21 @@ namespace Tests.OpenSearch.Client.Serialization
             Encoding.UTF8.GetString(doc.Bytes).Should().Be(@"{""a"":1,""b"":""x""}");
         }
 
+        [U]
+        public void CopyRawValue_AllocatesOnlyTheUtf8PayloadAndArrayOverhead()
+        {
+            using var doc = JsonDocument.Parse("\"" + new string('x', 8192) + "\"");
+            var element = doc.RootElement;
+            _ = element.GetRawUtf8Bytes();
+
+            var before = System.GC.GetAllocatedBytesForCurrentThread();
+            var bytes = element.GetRawUtf8Bytes();
+            var allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+
+            bytes.Length.Should().Be(8194);
+            allocated.Should().BeLessThan(bytes.Length * 2L, "a UTF-16 copy would exceed this limit");
+        }
+
         [U] public void Read_Null_ReturnsNull() => Deserialize("null").Should().BeNull();
 
         [U]
