@@ -6,6 +6,8 @@
 */
 
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -14,6 +16,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using OpenSearch.Client;
 using OpenSearch.Net;
+using OpenSearch.Net.Diagnostics;
 using OpenSearch.OpenSearch.Xunit.XunitPlumbing;
 
 namespace Tests.OpenSearch.Client.Serialization
@@ -38,7 +41,9 @@ namespace Tests.OpenSearch.Client.Serialization
         [U]
         public void Read_BuiltInSerializer_UsesSourceSettingsAndLeavesSiblingReadable()
         {
-            var settings = new ConnectionSettings().UseSystemTextJson().DefaultFieldNameInferrer(name => "source_" + name);
+            var factory = new CountingStreamFactory();
+            var settings = new ConnectionSettings().UseSystemTextJson().MemoryStreamFactory(factory)
+                .DefaultFieldNameInferrer(name => "source_" + name);
             var converter = new SourceConverter<Doc>(settings);
             var reader = new Utf8JsonReader(Encoding.UTF8.GetBytes("""[{"source_Name":"café"},2]"""));
             reader.Read(); // StartArray
@@ -46,6 +51,7 @@ namespace Tests.OpenSearch.Client.Serialization
 
             var result = converter.Read(ref reader, typeof(Doc), new JsonSerializerOptions());
 
+            factory.Calls.Should().Be(0);
             result.Name.Should().Be("café");
             reader.TokenType.Should().Be(JsonTokenType.EndObject);
             reader.Read().Should().BeTrue();
@@ -57,7 +63,8 @@ namespace Tests.OpenSearch.Client.Serialization
         {
             var sourceSerializer = new RecordingSourceSerializer();
             var pool = new SingleNodeConnectionPool(new Uri("http://localhost:9200"));
-            var settings = new ConnectionSettings(pool, (_, _) => sourceSerializer).UseSystemTextJson();
+            var factory = new CountingStreamFactory();
+            var settings = new ConnectionSettings(pool, (_, _) => sourceSerializer).UseSystemTextJson().MemoryStreamFactory(factory);
             var converter = new SourceConverter<Doc>(settings);
             const string source = """{"name" : "caf\u00e9", "ignored": [ 1.00, true ]}""";
             var reader = new Utf8JsonReader(Encoding.UTF8.GetBytes("[" + source + ",2]"));
@@ -67,10 +74,63 @@ namespace Tests.OpenSearch.Client.Serialization
             var result = converter.Read(ref reader, typeof(Doc), new JsonSerializerOptions());
 
             result.Name.Should().Be("from custom serializer");
+            factory.Calls.Should().Be(1);
             sourceSerializer.Json.Should().Be(source);
             reader.TokenType.Should().Be(JsonTokenType.EndObject);
             reader.Read().Should().BeTrue();
             reader.GetInt32().Should().Be(2);
+        }
+
+        [U]
+        public void Read_BuiltInSerializer_EmitsSourceDeserializeDiagnostics()
+        {
+            var converter = new SourceConverter<Doc>(new ConnectionSettings().UseSystemTextJson());
+            var reader = new Utf8JsonReader("{}"u8);
+            reader.Read();
+            using var listener = new SourceListener();
+            using var subscription = DiagnosticListener.AllListeners.Subscribe(listener);
+
+            converter.Read(ref reader, typeof(Doc), new JsonSerializerOptions());
+
+            var operation = DiagnosticSources.Serializer.Deserialize;
+            listener.Events.Should().Equal(operation + ".Start", operation + ".Stop");
+        }
+
+        private sealed class SourceListener : IObserver<DiagnosticListener>, IDisposable
+        {
+            private readonly int _threadId = Environment.CurrentManagedThreadId;
+            private IDisposable _subscription;
+            public List<string> Events { get; } = new();
+
+            public void OnNext(DiagnosticListener listener)
+            {
+                if (listener.Name != DiagnosticSources.Serializer.SourceName)
+                    return;
+
+                _subscription = listener.Subscribe(new SerializerDiagnosticObserver(e =>
+                {
+                    // Read is synchronous, but the listener is shared with parallel tests.
+                    if (Environment.CurrentManagedThreadId == _threadId && e.Value?.Purpose == "source")
+                        Events.Add(e.Key);
+                }));
+            }
+
+            public void OnCompleted() { }
+            public void OnError(Exception error) { }
+            public void Dispose() => _subscription?.Dispose();
+        }
+
+        private sealed class CountingStreamFactory : IMemoryStreamFactory
+        {
+            public int Calls { get; private set; }
+
+            public MemoryStream Create() => Create(Array.Empty<byte>());
+            public MemoryStream Create(byte[] bytes) => Create(bytes, 0, bytes.Length);
+            public MemoryStream Create(byte[] bytes, int index, int count)
+            {
+                Calls++;
+                return new MemoryStream(bytes, index, count);
+            }
         }
 
         private sealed class RecordingSourceSerializer : IOpenSearchSerializer

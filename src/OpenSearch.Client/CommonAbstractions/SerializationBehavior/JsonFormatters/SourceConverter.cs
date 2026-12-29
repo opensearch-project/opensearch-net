@@ -33,10 +33,7 @@ namespace OpenSearch.Client
                 return default;
 
             var sourceSerializer = Settings.SourceSerializer;
-            var memoryStreamFactory = Settings.MemoryStreamFactory;
-            // Custom serializers and stream factories retain the stream-based contract.
-            if (ReferenceEquals(memoryStreamFactory, MemoryStreamFactory.Default)
-                && StatefulSerializerExtensions.TryGetSystemTextJsonSerializer(sourceSerializer, out var serializer))
+            if (StatefulSerializerExtensions.TryGetSystemTextJsonSerializer(sourceSerializer, out var serializer))
             {
                 using var diagnostic = (sourceSerializer as DiagnosticsSerializerProxy)?.DiagnoseDeserialize();
                 return serializer.Deserialize<T>(ref reader);
@@ -44,7 +41,7 @@ namespace OpenSearch.Client
 
             using var doc = JsonDocument.ParseValue(ref reader);
             var bytes = System.Text.Encoding.UTF8.GetBytes(doc.RootElement.GetRawText());
-            using var ms = memoryStreamFactory.Create(bytes);
+            using var ms = Settings.MemoryStreamFactory.Create(bytes);
             return sourceSerializer.Deserialize<T>(ms);
         }
 
