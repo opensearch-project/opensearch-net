@@ -56,6 +56,7 @@ namespace Tests.QueryDsl.FullText.MatchPhrase
             Name = "named_query",
             Query = "hello world",
             Slop = 2,
+            ZeroTermsQuery = ZeroTermsQuery.All,
         };
 
         protected override object QueryJson => new
@@ -69,6 +70,7 @@ namespace Tests.QueryDsl.FullText.MatchPhrase
                     query = "hello world",
                     analyzer = "standard",
                     slop = 2,
+                    zero_terms_query = "all",
                 }
             }
         };
@@ -80,6 +82,7 @@ namespace Tests.QueryDsl.FullText.MatchPhrase
                 .Boost(1.1)
                 .Query("hello world")
                 .Slop(2)
+                .ZeroTermsQuery(ZeroTermsQuery.All)
                 .Name("named_query")
             );
 
