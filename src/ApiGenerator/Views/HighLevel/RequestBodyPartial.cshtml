@@ -11,7 +11,9 @@
         : name + "Descriptor";
     // A generated Func<...> selector overload (query builder or union-list builder) needs
     // System; only emit the using when at least one such property is present.
-    var needsSystem = Model.Properties.Any(p =>
+    var body = Model.Body;
+    var bodyIface = body?.InterfaceName;
+    var needsSystem = body != null || Model.Properties.Any(p =>
         p.CsharpType == "IQueryContainer"
         || (p.Type is ListType { Element: MappedType { Name: var en } } lt
             && !lt.IsNullable
@@ -27,6 +29,11 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using OpenSearch.Net;
+@if (body != null)
+{
+<text>using OpenSearch.Net.Utf8Json;
+</text>
+}
 
 namespace OpenSearch.Client
 {
@@ -35,8 +42,19 @@ namespace OpenSearch.Client
 <text>    /// <remarks>Supported by OpenSearch servers of version @(Model.VersionAdded) or greater.</remarks>
 </text>
 }
+@if (body != null)
+{
+<text>    [JsonFormatter(typeof(@(name)Formatter))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(@(name)Converter))]
+</text>
+}
     public partial interface @iface
     {
+@if (body != null)
+{
+<text>        @Raw(bodyIface) Body { get; set; }
+</text>
+}
 @foreach (var prop in Model.Properties)
 {
 @if (prop.EffectiveJsonFormatterType != null)
@@ -58,6 +76,11 @@ namespace OpenSearch.Client
         public const string MinimumServerVersion = "@(Model.VersionAdded)";
 </text>
 }
+@if (body != null)
+{
+<text>        public @Raw(bodyIface) Body { get; set; }
+</text>
+}
 @foreach (var prop in Model.Properties)
 {
 <text>        public @Raw(prop.CsharpType) @prop.CsharpName { get; set; }
@@ -67,6 +90,25 @@ namespace OpenSearch.Client
 
     public partial class @descriptorName
     {
+@if (body != null)
+{
+    var bodyImpl = bodyIface + " " + iface + ".Body { get; set; }";
+    var bodySetter = "public " + descriptorName + " Body(" + bodyIface + " body) =>";
+<text>        @Raw(bodyImpl)
+        @Raw(bodySetter)
+            Assign(body, (a, v) => a.Body = v);
+</text>
+    foreach (var variant in body.Variants)
+    {
+        var vName = variant.Model.CsharpName;
+        var method = vName.EndsWith("Request", StringComparison.Ordinal) ? vName.Substring(0, vName.Length - "Request".Length) : vName;
+        var vSig = "public " + descriptorName + " " + method + "(Func<" + vName + "Descriptor, " + variant.Model.InterfaceName + "> selector) =>";
+        var vBody = "Assign(selector, (a, v) => a.Body = v?.Invoke(new " + vName + "Descriptor()));";
+<text>        @Raw(vSig)
+            @Raw(vBody)
+</text>
+    }
+}
 @foreach (var prop in Model.Properties)
 {
         var propIfaceName = iface + "." + prop.CsharpName;

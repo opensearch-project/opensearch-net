@@ -656,6 +656,9 @@ namespace OpenSearch.Client
     public partial interface ISnapshotStatusRequest : IRequest<SnapshotStatusRequestParameters>
     {
         [IgnoreDataMember]
+        Indices Index { get; }
+
+        [IgnoreDataMember]
         Name RepositoryName { get; }
 
         [IgnoreDataMember]
@@ -685,7 +688,21 @@ namespace OpenSearch.Client
         public SnapshotStatusRequest(Name repository, Names snapshot)
             : base(r => r.Optional("repository", repository).Optional("snapshot", snapshot)) { }
 
+        /// <summary>/_snapshot/{repository}/{snapshot}/{index}/_status</summary>
+        /// <param name="repository">Optional, accepts null</param>
+        /// <param name="snapshot">Optional, accepts null</param>
+        /// <param name="index">Optional, accepts null</param>
+        public SnapshotStatusRequest(Name repository, Names snapshot, Indices index)
+            : base(r =>
+                r.Optional("repository", repository)
+                    .Optional("snapshot", snapshot)
+                    .Optional("index", index)
+            ) { }
+
         // values part of the url path
+        [IgnoreDataMember]
+        Indices ISnapshotStatusRequest.Index => Self.RouteValues.Get<Indices>("index");
+
         [IgnoreDataMember]
         Name ISnapshotStatusRequest.RepositoryName => Self.RouteValues.Get<Name>("repository");
 

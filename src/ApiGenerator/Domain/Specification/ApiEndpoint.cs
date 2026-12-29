@@ -152,7 +152,7 @@ namespace ApiGenerator.Domain.Specification
                 CsharpNames = CsharpNames,
                 Fluent = new FluentMethod(
                     CsharpNames,
-                    Url.Parts,
+                    Url,
                     selectorIsOptional: BodyIsOptional,
                     link: OfficialDocumentationLink?.Url,
                     summary: HighLevelMethodXmlDocDescription,
@@ -163,7 +163,7 @@ namespace ApiGenerator.Domain.Specification
                     ? null
                     : new BoundFluentMethod(
                         CsharpNames,
-                        Url.Parts,
+                        Url,
                         selectorIsOptional: BodyIsOptional,
                         link: OfficialDocumentationLink?.Url,
                         summary: HighLevelMethodXmlDocDescription,

@@ -31,46 +31,133 @@ namespace OpenSearch.Client
     [ReadAs(typeof(SearchModelGroupsResponse))]
     public interface ISearchModelGroupsResponse
     {
+        [DataMember(Name = "_clusters")]
+        ClusterStatistics Clusters { get; set; }
+
+        [DataMember(Name = "_scroll_id")]
+        string ScrollId { get; set; }
+
         [DataMember(Name = "_shards")]
         ShardStatistics Shards { get; set; }
 
+        [DataMember(Name = "aggregations")]
+        IDictionary<string, object> Aggregations { get; set; }
+
         [DataMember(Name = "hits")]
-        ISearchHits Hits { get; set; }
+        IHitsMetadata<ISource> Hits { get; set; }
+
+        [DataMember(Name = "num_reduce_phases")]
+        int? NumReducePhases { get; set; }
+
+        [DataMember(Name = "phase_took")]
+        IDictionary<string, long?> PhaseTook { get; set; }
+
+        [DataMember(Name = "pit_id")]
+        string PitId { get; set; }
+
+        [DataMember(Name = "processor_results")]
+        IList<IDictionary<string, object>> ProcessorResults { get; set; }
+
+        [DataMember(Name = "profile")]
+        Profile Profile { get; set; }
+
+        [DataMember(Name = "suggest")]
+        IDictionary<string, IList<ISuggest<object>>> Suggest { get; set; }
+
+        [DataMember(Name = "terminated_early")]
+        bool? TerminatedEarly { get; set; }
 
         [DataMember(Name = "timed_out")]
         bool? TimedOut { get; set; }
 
         [DataMember(Name = "took")]
-        int? Took { get; set; }
+        long? Took { get; set; }
     }
 
     public class SearchModelGroupsResponse : ISearchModelGroupsResponse
     {
+        public ClusterStatistics Clusters { get; set; }
+        public string ScrollId { get; set; }
         public ShardStatistics Shards { get; set; }
-        public ISearchHits Hits { get; set; }
+        public IDictionary<string, object> Aggregations { get; set; }
+        public IHitsMetadata<ISource> Hits { get; set; }
+        public int? NumReducePhases { get; set; }
+        public IDictionary<string, long?> PhaseTook { get; set; }
+        public string PitId { get; set; }
+        public IList<IDictionary<string, object>> ProcessorResults { get; set; }
+        public Profile Profile { get; set; }
+        public IDictionary<string, IList<ISuggest<object>>> Suggest { get; set; }
+        public bool? TerminatedEarly { get; set; }
         public bool? TimedOut { get; set; }
-        public int? Took { get; set; }
+        public long? Took { get; set; }
     }
 
     public class SearchModelGroupsResponseDescriptor
         : DescriptorBase<SearchModelGroupsResponseDescriptor, ISearchModelGroupsResponse>,
             ISearchModelGroupsResponse
     {
+        ClusterStatistics ISearchModelGroupsResponse.Clusters { get; set; }
+        string ISearchModelGroupsResponse.ScrollId { get; set; }
         ShardStatistics ISearchModelGroupsResponse.Shards { get; set; }
-        ISearchHits ISearchModelGroupsResponse.Hits { get; set; }
+        IDictionary<string, object> ISearchModelGroupsResponse.Aggregations { get; set; }
+        IHitsMetadata<ISource> ISearchModelGroupsResponse.Hits { get; set; }
+        int? ISearchModelGroupsResponse.NumReducePhases { get; set; }
+        IDictionary<string, long?> ISearchModelGroupsResponse.PhaseTook { get; set; }
+        string ISearchModelGroupsResponse.PitId { get; set; }
+        IList<IDictionary<string, object>> ISearchModelGroupsResponse.ProcessorResults { get; set; }
+        Profile ISearchModelGroupsResponse.Profile { get; set; }
+        IDictionary<
+            string,
+            IList<ISuggest<object>>
+        > ISearchModelGroupsResponse.Suggest { get; set; }
+        bool? ISearchModelGroupsResponse.TerminatedEarly { get; set; }
         bool? ISearchModelGroupsResponse.TimedOut { get; set; }
-        int? ISearchModelGroupsResponse.Took { get; set; }
+        long? ISearchModelGroupsResponse.Took { get; set; }
+
+        public SearchModelGroupsResponseDescriptor Clusters(ClusterStatistics clusters) =>
+            Assign(clusters, (a, v) => a.Clusters = v);
+
+        public SearchModelGroupsResponseDescriptor ScrollId(string scrollId) =>
+            Assign(scrollId, (a, v) => a.ScrollId = v);
 
         public SearchModelGroupsResponseDescriptor Shards(ShardStatistics shards) =>
             Assign(shards, (a, v) => a.Shards = v);
 
-        public SearchModelGroupsResponseDescriptor Hits(ISearchHits hits) =>
+        public SearchModelGroupsResponseDescriptor Aggregations(
+            IDictionary<string, object> aggregations
+        ) => Assign(aggregations, (a, v) => a.Aggregations = v);
+
+        public SearchModelGroupsResponseDescriptor Hits(IHitsMetadata<ISource> hits) =>
             Assign(hits, (a, v) => a.Hits = v);
+
+        public SearchModelGroupsResponseDescriptor NumReducePhases(int? numReducePhases) =>
+            Assign(numReducePhases, (a, v) => a.NumReducePhases = v);
+
+        public SearchModelGroupsResponseDescriptor PhaseTook(
+            IDictionary<string, long?> phaseTook
+        ) => Assign(phaseTook, (a, v) => a.PhaseTook = v);
+
+        public SearchModelGroupsResponseDescriptor PitId(string pitId) =>
+            Assign(pitId, (a, v) => a.PitId = v);
+
+        public SearchModelGroupsResponseDescriptor ProcessorResults(
+            IList<IDictionary<string, object>> processorResults
+        ) => Assign(processorResults, (a, v) => a.ProcessorResults = v);
+
+        public SearchModelGroupsResponseDescriptor Profile(Profile profile) =>
+            Assign(profile, (a, v) => a.Profile = v);
+
+        public SearchModelGroupsResponseDescriptor Suggest(
+            IDictionary<string, IList<ISuggest<object>>> suggest
+        ) => Assign(suggest, (a, v) => a.Suggest = v);
+
+        public SearchModelGroupsResponseDescriptor TerminatedEarly(bool? terminatedEarly = true) =>
+            Assign(terminatedEarly, (a, v) => a.TerminatedEarly = v);
 
         public SearchModelGroupsResponseDescriptor TimedOut(bool? timedOut = true) =>
             Assign(timedOut, (a, v) => a.TimedOut = v);
 
-        public SearchModelGroupsResponseDescriptor Took(int? took) =>
+        public SearchModelGroupsResponseDescriptor Took(long? took) =>
             Assign(took, (a, v) => a.Took = v);
     }
 }

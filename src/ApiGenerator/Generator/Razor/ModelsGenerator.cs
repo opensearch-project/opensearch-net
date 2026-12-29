@@ -51,8 +51,34 @@ public sealed class ModelsGenerator : RazorGeneratorBase
         var resolver = new ModelTypeResolver(plugin, catalog);
         var ns = NamespaceModel.Build(doc, plugin.Namespace, plugin, resolver, normalization);
 
+        // Body operations are built first: a request with a discriminated body supplies its own variant
+        // models, which replace the plain object models of the same schemas.
+        var bodyOps = plugin.GenerateBodyOps
+            ? BodyOpGroups(doc, plugin)
+                .Select(grp =>
+                {
+                    var baseName = ResolveBaseName(grp, plugin);
+                    return OperationModel.Build(doc, grp, baseName + "Request", baseName + "Response", plugin, resolver, normalization);
+                })
+                .ToList()
+            : new List<OperationModel>();
+        var discriminatedBodies = bodyOps.Select(op => op.Request.Body).OfType<DiscriminatedBodyModel>().ToList();
+        var variantModels = discriminatedBodies.SelectMany(b => b.Variants).Select(v => v.Model).ToList();
+        var kept = ns.TypesToEmit
+            .Where(t => variantModels.All(v => v.SchemaId != t.SchemaId))
+            .ToList();
+        // Variants repeat their bases' properties, so a base that nothing else refers to is not emitted.
+        var unusedBases = discriminatedBodies.SelectMany(b => b.BaseSchemaIds)
+            .Where(id => !ns.Graph.Roots.Contains(id)
+                && !kept.Any(t => t.SchemaId != id && ns.Graph.GetDependencies(t.SchemaId).Contains(id)))
+            .ToHashSet(StringComparer.Ordinal);
+        var typesToEmit = kept
+            .Where(t => !unusedBases.Contains(t.SchemaId))
+            .Concat(variantModels)
+            .ToList();
+
         // Emit shared models/enums
-        foreach (var t in ns.TypesToEmit)
+        foreach (var t in typesToEmit)
         {
             token.ThrowIfCancellationRequested();
             var template = TemplateFor(t);
@@ -82,17 +108,22 @@ public sealed class ModelsGenerator : RazorGeneratorBase
             return;
 
         var emittedEnums = new HashSet<string>(
-            ns.TypesToEmit.OfType<EnumModel>().Select(t => t.CsharpName),
+            typesToEmit.OfType<EnumModel>().Select(t => t.CsharpName),
             StringComparer.Ordinal);
 
         // Body operations (request + response + referenced enums)
         if (plugin.GenerateBodyOps)
         {
-            foreach (var grp in BodyOpGroups(doc, plugin))
+            foreach (var op in bodyOps)
             {
                 token.ThrowIfCancellationRequested();
-                var baseName = ResolveBaseName(grp, plugin);
-                var op = OperationModel.Build(doc, grp, baseName + "Request", baseName + "Response", plugin, resolver, normalization);
+
+                if (op.Request.Body is { } body)
+                {
+                    await DoRazor(body, ViewLocations.HighLevel("DiscriminatedRequestBody.cshtml"),
+                        GeneratorLocations.HighLevel(plugin.OutputFolder, body.CsharpName + ".g.cs"), token);
+                    progressBar.Tick($"Generated {plugin.Namespace} request body: {body.CsharpName}");
+                }
 
                 await DoRazor(op.Request, ViewLocations.HighLevel("RequestBodyPartial.cshtml"),
                     GeneratorLocations.HighLevel(plugin.OutputFolder, op.Request.CsharpName + ".g.cs"), token);

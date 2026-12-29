@@ -29,5 +29,18 @@ namespace OpenSearch.Client
 {
     [DataContract]
     /// <remarks>Supported by OpenSearch servers of version 3.1 or greater.</remarks>
-    public class GetSearchRelevanceStatsResponse : ResponseBase { }
+    public class GetSearchRelevanceStatsResponse : NodesResponseBase
+    {
+        [DataMember(Name = "all_nodes")]
+        public IDictionary<string, object> AllNodes { get; internal set; }
+
+        [DataMember(Name = "cluster_name")]
+        public Name ClusterName { get; internal set; }
+
+        [DataMember(Name = "info")]
+        public IDictionary<string, object> Info { get; internal set; }
+
+        [DataMember(Name = "nodes")]
+        public IDictionary<string, object> Nodes { get; internal set; }
+    }
 }

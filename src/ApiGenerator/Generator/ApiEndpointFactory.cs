@@ -79,6 +79,8 @@ namespace ApiGenerator.Generator
                     )
                 )
                 .OrderBy(v => v.PathParams.Count(p => p.IsOverloaded()))
+                // Paths with the same parts keep the first one, so put aliases (a literal segment no other path uses, e.g. _setting) last.
+                .ThenBy(v => UniqueLiteralSegments(v.HttpPath, variants.Select(o => o.HttpPath)))
                 .SelectMany(v => GetOverloadedPathVariants(v.HttpPath, v.PathParams).Select(p => (p.HttpPath, v.Operation, p.PathParameters)));
 
             foreach (var (httpPath, operation, pathParams) in httpPathVariants)
@@ -167,6 +169,14 @@ namespace ApiGenerator.Generator
                 Body = body,
                 HttpMethods = variants.Select(v => v.HttpMethod.ToString().ToUpper()).Distinct().ToList(),
             };
+        }
+
+        internal static int UniqueLiteralSegments(string path, IEnumerable<string> allPaths)
+        {
+            static IEnumerable<string> Literals(string p) => p.Split('/', StringSplitOptions.RemoveEmptyEntries).Where(s => !s.StartsWith('{'));
+
+            var others = allPaths.Where(p => p != path).SelectMany(Literals).ToHashSet();
+            return Literals(path).Count(s => !others.Contains(s));
         }
 
         private static IEnumerable<(string HttpPath, List<PathParameter> PathParameters)> GetOverloadedPathVariants(

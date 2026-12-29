@@ -256,7 +256,7 @@ namespace OpenSearch.Client
 
         internal static readonly ApiUrls IndicesClone = new(["{index}/_clone/{target}"]);
 
-        internal static readonly ApiUrls IndicesClose = new(["{index}/_close"]);
+        internal static readonly ApiUrls IndicesClose = new(["_close", "{index}/_close"]);
 
         internal static readonly ApiUrls IndicesCreate = new(["{index}"]);
 
@@ -273,6 +273,7 @@ namespace OpenSearch.Client
         internal static readonly ApiUrls IndicesExists = new(["{index}"]);
 
         internal static readonly ApiUrls IndicesAliasExists = new([
+            "{index}/_alias",
             "{index}/_alias/{name}",
             "_alias/{name}",
         ]);
@@ -323,7 +324,7 @@ namespace OpenSearch.Client
             "_template/{name}",
         ]);
 
-        internal static readonly ApiUrls IndicesOpen = new(["{index}/_open"]);
+        internal static readonly ApiUrls IndicesOpen = new(["_open", "{index}/_open"]);
 
         internal static readonly ApiUrls IndicesPutAlias = new([
             "_alias",
@@ -787,6 +788,10 @@ namespace OpenSearch.Client
             "_plugins/_search_relevance/judgments/_search",
         ]);
 
+        internal static readonly ApiUrls SearchRelevancePatchExperiment = new([
+            "_plugins/_search_relevance/experiments/{experiment_id}",
+        ]);
+
         internal static readonly ApiUrls SearchRelevancePostQuerySets = new([
             "_plugins/_search_relevance/query_sets",
         ]);
@@ -815,8 +820,20 @@ namespace OpenSearch.Client
             "_plugins/_search_relevance/query_sets/_search",
         ]);
 
+        internal static readonly ApiUrls SearchRelevanceRetryJudgments = new([
+            "_plugins/_search_relevance/judgments/{judgment_id}/_retry",
+        ]);
+
         internal static readonly ApiUrls SearchRelevanceSearchConfigurationsSearch = new([
             "_plugins/_search_relevance/search_configurations/_search",
+        ]);
+
+        internal static readonly ApiUrls SearchRelevanceUpdateJudgmentRatings = new([
+            "_plugins/_search_relevance/judgments/{judgment_id}",
+        ]);
+
+        internal static readonly ApiUrls SearchRelevanceValidateExperiments = new([
+            "_plugins/_search_relevance/experiments/{experiment_id}/validate",
         ]);
 
         internal static readonly ApiUrls NoNamespaceSearchShards = new([
@@ -864,6 +881,7 @@ namespace OpenSearch.Client
             "_snapshot/_status",
             "_snapshot/{repository}/_status",
             "_snapshot/{repository}/{snapshot}/_status",
+            "_snapshot/{repository}/{snapshot}/{index}/_status",
         ]);
 
         internal static readonly ApiUrls SnapshotVerifyRepository = new([

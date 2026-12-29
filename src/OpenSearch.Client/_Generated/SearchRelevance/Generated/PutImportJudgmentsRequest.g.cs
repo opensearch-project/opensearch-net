@@ -29,7 +29,7 @@ namespace OpenSearch.Client
 {
     [InterfaceDataContract]
     [ReadAs(typeof(PutImportJudgmentsRequest))]
-    public interface IPutImportJudgmentsRequest
+    public interface IPutImportJudgmentsRequest : IPutJudgmentsRequestBody
     {
         [DataMember(Name = "description")]
         string Description { get; set; }
@@ -39,27 +39,24 @@ namespace OpenSearch.Client
 
         [DataMember(Name = "name")]
         string Name { get; set; }
-
-        [DataMember(Name = "type")]
-        string Type { get; set; }
     }
 
     public class PutImportJudgmentsRequest : IPutImportJudgmentsRequest
     {
+        public string Type => "IMPORT_JUDGMENT";
         public string Description { get; set; }
         public IList<IDictionary<string, object>> JudgmentRatings { get; set; }
         public string Name { get; set; }
-        public string Type { get; set; }
     }
 
     public class PutImportJudgmentsRequestDescriptor
         : DescriptorBase<PutImportJudgmentsRequestDescriptor, IPutImportJudgmentsRequest>,
             IPutImportJudgmentsRequest
     {
+        string IPutJudgmentsRequestBody.Type => "IMPORT_JUDGMENT";
         string IPutImportJudgmentsRequest.Description { get; set; }
         IList<IDictionary<string, object>> IPutImportJudgmentsRequest.JudgmentRatings { get; set; }
         string IPutImportJudgmentsRequest.Name { get; set; }
-        string IPutImportJudgmentsRequest.Type { get; set; }
 
         public PutImportJudgmentsRequestDescriptor Description(string description) =>
             Assign(description, (a, v) => a.Description = v);
@@ -70,8 +67,5 @@ namespace OpenSearch.Client
 
         public PutImportJudgmentsRequestDescriptor Name(string name) =>
             Assign(name, (a, v) => a.Name = v);
-
-        public PutImportJudgmentsRequestDescriptor Type(string type) =>
-            Assign(type, (a, v) => a.Type = v);
     }
 }

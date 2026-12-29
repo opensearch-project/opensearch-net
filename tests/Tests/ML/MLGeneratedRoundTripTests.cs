@@ -252,6 +252,9 @@ namespace Tests.ML
 			// NodeIds is a list of node ids and is always an array on the wire.
 			{ typeof(NodeIds), "[\"test\"]" },
             { typeof(ErrorCause), "{\"type\":\"test\",\"reason\":\"test\"}" },
+            // The hits of a search response and its suggesters are hand-written core search types.
+            { typeof(IHitsMetadata<ISource>), "{\"total\":{\"value\":1,\"relation\":\"eq\"},\"max_score\":1.5,\"hits\":[]}" },
+            { typeof(ISuggest<object>), "{\"text\":\"test\"}" },
         };
 
         /// <summary>Path-parameter style types whose fixture value reads back through <c>ToString()</c> as <c>"test"</c>.</summary>

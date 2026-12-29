@@ -57,7 +57,14 @@ public sealed record ObjectModel(
     string SchemaId,
     string CsharpName,
     IReadOnlyList<ModelProperty> Properties,
-    bool AllowAdditionalProperties = false) : ModelType(SchemaId, CsharpName);
+    bool AllowAdditionalProperties = false,
+    DiscriminatorValue? Discriminator = null) : ModelType(SchemaId, CsharpName);
+
+/// <summary>Marks an <see cref="ObjectModel"/> as a variant that returns a constant discriminator value.</summary>
+public sealed record DiscriminatorValue(string BaseInterface, string CsharpName, string Value)
+{
+    public string Literal => "\"" + Value + "\"";
+}
 
 /// <summary>
 /// A string enum type.
@@ -76,7 +83,21 @@ public sealed record RequestModel(
     string SchemaId,
     string CsharpName,
     IReadOnlyList<ModelProperty> Properties,
-    string? VersionAdded = null) : ModelType(SchemaId, CsharpName);
+    string? VersionAdded = null,
+    DiscriminatedBodyModel? Body = null) : ModelType(SchemaId, CsharpName);
+
+/// <summary>One variant of a <see cref="DiscriminatedBodyModel"/>, keyed by its discriminator value.</summary>
+public sealed record DiscriminatedVariant(string Key, ObjectModel Model);
+
+/// <summary>A request body that is a discriminated union; each variant repeats its <c>$ref</c> bases' properties.</summary>
+public sealed record DiscriminatedBodyModel(
+    string SchemaId,
+    string CsharpName,
+    string RequestCsharpName,
+    string DiscriminatorWireName,
+    string DiscriminatorCsharpName,
+    IReadOnlyList<DiscriminatedVariant> Variants,
+    IReadOnlyList<string> BaseSchemaIds) : ModelType(SchemaId, CsharpName);
 
 /// <summary>
 /// A response class with an explicit base class.

@@ -31,16 +31,46 @@ namespace OpenSearch.Client
     /// <remarks>Supported by OpenSearch servers of version 3.3 or greater.</remarks>
     public class SearchAgenticMemoryResponse : ResponseBase
     {
+        [DataMember(Name = "_clusters")]
+        public ClusterStatistics Clusters { get; internal set; }
+
+        [DataMember(Name = "_scroll_id")]
+        public string ScrollId { get; internal set; }
+
         [DataMember(Name = "_shards")]
         public ShardStatistics Shards { get; internal set; }
 
+        [DataMember(Name = "aggregations")]
+        public IDictionary<string, object> Aggregations { get; internal set; }
+
         [DataMember(Name = "hits")]
-        public ISearchHits Hits { get; internal set; }
+        public IHitsMetadata<ISource> Hits { get; internal set; }
+
+        [DataMember(Name = "num_reduce_phases")]
+        public int? NumReducePhases { get; internal set; }
+
+        [DataMember(Name = "phase_took")]
+        public IDictionary<string, long?> PhaseTook { get; internal set; }
+
+        [DataMember(Name = "pit_id")]
+        public string PitId { get; internal set; }
+
+        [DataMember(Name = "processor_results")]
+        public IList<IDictionary<string, object>> ProcessorResults { get; internal set; }
+
+        [DataMember(Name = "profile")]
+        public Profile Profile { get; internal set; }
+
+        [DataMember(Name = "suggest")]
+        public IDictionary<string, IList<ISuggest<object>>> Suggest { get; internal set; }
+
+        [DataMember(Name = "terminated_early")]
+        public bool? TerminatedEarly { get; internal set; }
 
         [DataMember(Name = "timed_out")]
         public bool? TimedOut { get; internal set; }
 
         [DataMember(Name = "took")]
-        public int? Took { get; internal set; }
+        public long? Took { get; internal set; }
     }
 }

@@ -31,45 +31,126 @@ namespace OpenSearch.Client
     [ReadAs(typeof(SearchResponse))]
     public interface ISearchResponse
     {
+        [DataMember(Name = "_clusters")]
+        ClusterStatistics Clusters { get; set; }
+
+        [DataMember(Name = "_scroll_id")]
+        string ScrollId { get; set; }
+
         [DataMember(Name = "_shards")]
         ShardStatistics Shards { get; set; }
 
+        [DataMember(Name = "aggregations")]
+        IDictionary<string, object> Aggregations { get; set; }
+
         [DataMember(Name = "hits")]
-        ISearchHits Hits { get; set; }
+        IHitsMetadata<ISource> Hits { get; set; }
+
+        [DataMember(Name = "num_reduce_phases")]
+        int? NumReducePhases { get; set; }
+
+        [DataMember(Name = "phase_took")]
+        IDictionary<string, long?> PhaseTook { get; set; }
+
+        [DataMember(Name = "pit_id")]
+        string PitId { get; set; }
+
+        [DataMember(Name = "processor_results")]
+        IList<IDictionary<string, object>> ProcessorResults { get; set; }
+
+        [DataMember(Name = "profile")]
+        Profile Profile { get; set; }
+
+        [DataMember(Name = "suggest")]
+        IDictionary<string, IList<ISuggest<object>>> Suggest { get; set; }
+
+        [DataMember(Name = "terminated_early")]
+        bool? TerminatedEarly { get; set; }
 
         [DataMember(Name = "timed_out")]
         bool? TimedOut { get; set; }
 
         [DataMember(Name = "took")]
-        int? Took { get; set; }
+        long? Took { get; set; }
     }
 
     public class SearchResponse : ISearchResponse
     {
+        public ClusterStatistics Clusters { get; set; }
+        public string ScrollId { get; set; }
         public ShardStatistics Shards { get; set; }
-        public ISearchHits Hits { get; set; }
+        public IDictionary<string, object> Aggregations { get; set; }
+        public IHitsMetadata<ISource> Hits { get; set; }
+        public int? NumReducePhases { get; set; }
+        public IDictionary<string, long?> PhaseTook { get; set; }
+        public string PitId { get; set; }
+        public IList<IDictionary<string, object>> ProcessorResults { get; set; }
+        public Profile Profile { get; set; }
+        public IDictionary<string, IList<ISuggest<object>>> Suggest { get; set; }
+        public bool? TerminatedEarly { get; set; }
         public bool? TimedOut { get; set; }
-        public int? Took { get; set; }
+        public long? Took { get; set; }
     }
 
     public class SearchResponseDescriptor
         : DescriptorBase<SearchResponseDescriptor, ISearchResponse>,
             ISearchResponse
     {
+        ClusterStatistics ISearchResponse.Clusters { get; set; }
+        string ISearchResponse.ScrollId { get; set; }
         ShardStatistics ISearchResponse.Shards { get; set; }
-        ISearchHits ISearchResponse.Hits { get; set; }
+        IDictionary<string, object> ISearchResponse.Aggregations { get; set; }
+        IHitsMetadata<ISource> ISearchResponse.Hits { get; set; }
+        int? ISearchResponse.NumReducePhases { get; set; }
+        IDictionary<string, long?> ISearchResponse.PhaseTook { get; set; }
+        string ISearchResponse.PitId { get; set; }
+        IList<IDictionary<string, object>> ISearchResponse.ProcessorResults { get; set; }
+        Profile ISearchResponse.Profile { get; set; }
+        IDictionary<string, IList<ISuggest<object>>> ISearchResponse.Suggest { get; set; }
+        bool? ISearchResponse.TerminatedEarly { get; set; }
         bool? ISearchResponse.TimedOut { get; set; }
-        int? ISearchResponse.Took { get; set; }
+        long? ISearchResponse.Took { get; set; }
+
+        public SearchResponseDescriptor Clusters(ClusterStatistics clusters) =>
+            Assign(clusters, (a, v) => a.Clusters = v);
+
+        public SearchResponseDescriptor ScrollId(string scrollId) =>
+            Assign(scrollId, (a, v) => a.ScrollId = v);
 
         public SearchResponseDescriptor Shards(ShardStatistics shards) =>
             Assign(shards, (a, v) => a.Shards = v);
 
-        public SearchResponseDescriptor Hits(ISearchHits hits) =>
+        public SearchResponseDescriptor Aggregations(IDictionary<string, object> aggregations) =>
+            Assign(aggregations, (a, v) => a.Aggregations = v);
+
+        public SearchResponseDescriptor Hits(IHitsMetadata<ISource> hits) =>
             Assign(hits, (a, v) => a.Hits = v);
+
+        public SearchResponseDescriptor NumReducePhases(int? numReducePhases) =>
+            Assign(numReducePhases, (a, v) => a.NumReducePhases = v);
+
+        public SearchResponseDescriptor PhaseTook(IDictionary<string, long?> phaseTook) =>
+            Assign(phaseTook, (a, v) => a.PhaseTook = v);
+
+        public SearchResponseDescriptor PitId(string pitId) => Assign(pitId, (a, v) => a.PitId = v);
+
+        public SearchResponseDescriptor ProcessorResults(
+            IList<IDictionary<string, object>> processorResults
+        ) => Assign(processorResults, (a, v) => a.ProcessorResults = v);
+
+        public SearchResponseDescriptor Profile(Profile profile) =>
+            Assign(profile, (a, v) => a.Profile = v);
+
+        public SearchResponseDescriptor Suggest(
+            IDictionary<string, IList<ISuggest<object>>> suggest
+        ) => Assign(suggest, (a, v) => a.Suggest = v);
+
+        public SearchResponseDescriptor TerminatedEarly(bool? terminatedEarly = true) =>
+            Assign(terminatedEarly, (a, v) => a.TerminatedEarly = v);
 
         public SearchResponseDescriptor TimedOut(bool? timedOut = true) =>
             Assign(timedOut, (a, v) => a.TimedOut = v);
 
-        public SearchResponseDescriptor Took(int? took) => Assign(took, (a, v) => a.Took = v);
+        public SearchResponseDescriptor Took(long? took) => Assign(took, (a, v) => a.Took = v);
     }
 }

@@ -90,7 +90,8 @@ public sealed class UnionClassifier
     {
         model = null;
 
-        if (!HasDiscriminator(schema) || schema.OneOf.Count == 0)
+        var members = schema.OneOf.Count > 0 ? schema.OneOf : schema.AnyOf;
+        if (!HasDiscriminator(schema) || members.Count == 0)
             return false;
 
         var discriminatorProperty = GetDiscriminatorPropertyName(schema);
@@ -102,16 +103,14 @@ public sealed class UnionClassifier
 
         var variants = new List<UnionVariant>();
 
-        foreach (var variant in schema.OneOf)
+        foreach (var variant in members)
         {
             var variantActual = variant.ActualSchema;
 
             _catalog.TryGetId(variant, out var bodySchemaId);
 
-            // Prefer the standard OpenAPI discriminator mapping, then fall back to titles,
-            // const/enum discriminator values, and finally the canonical schema ID.
             var discriminatorValue = GetMappedDiscriminatorValue(schema, variant)
-                ?? GetDiscriminatorValue(variant, variantActual, discriminatorProperty, bodySchemaId);
+                ?? FindDiscriminatorConst(variantActual, discriminatorProperty);
             if (string.IsNullOrEmpty(discriminatorValue))
             {
                 model = UnionModel.Failed(schemaId, "Could not determine discriminator value for variant");
@@ -160,41 +159,22 @@ public sealed class UnionClassifier
         return null;
     }
 
-    private static string? GetDiscriminatorValue(
-        JsonSchema variantRef,
-        JsonSchema variantActual,
-        string discriminatorProperty,
-        string? canonicalSchemaId)
+    // The discriminator enum may sit in an inline allOf member; a multi-value enum is not a constant.
+    private static string? FindDiscriminatorConst(JsonSchema schema, string discriminatorProperty)
     {
-        // Strategy 1: Use the variant's title
-        if (!string.IsNullOrEmpty(variantRef.Title))
-            return variantRef.Title;
-
-        if (!string.IsNullOrEmpty(variantActual.Title))
-            return variantActual.Title;
-
-        // Strategy 2: Look for a const value on the discriminator property
-        if (variantActual.Properties?.TryGetValue(discriminatorProperty, out var discProp) == true)
+        if (schema.Properties?.TryGetValue(discriminatorProperty, out var discProp) == true)
         {
-            var constValue = discProp.ActualSchema.Enumeration?.FirstOrDefault()?.ToString();
-            if (!string.IsNullOrEmpty(constValue))
-                return constValue;
+            var values = discProp.ActualSchema.Enumeration;
+            if (values is { Count: 1 })
+                return values.First()?.ToString();
+            if (values is { Count: > 1 })
+                return null;
         }
 
-        // Strategy 3: Use the canonical component ID suffix (last part after ___).
-        var refId = canonicalSchemaId ?? variantRef.Reference?.Id ?? variantActual.Reference?.Id;
-        if (!string.IsNullOrEmpty(refId))
-        {
-            var lastPart = refId.Split("___").Last();
-            // Remove common suffixes like "Aggregation", "Processor"
-            if (lastPart.EndsWith("Aggregation", StringComparison.Ordinal))
-                return lastPart[..^11].ToLowerInvariant();
-            if (lastPart.EndsWith("Processor", StringComparison.Ordinal))
-                return lastPart[..^9].ToLowerInvariant();
-            return lastPart.ToLowerInvariant();
-        }
-
-        return null;
+        return schema.AllOf
+            .Where(member => !member.HasReference)
+            .Select(member => FindDiscriminatorConst(member.ActualSchema, discriminatorProperty))
+            .FirstOrDefault(value => !string.IsNullOrEmpty(value));
     }
 
     // ────────────────────────────────────────────────────────────────────────────
