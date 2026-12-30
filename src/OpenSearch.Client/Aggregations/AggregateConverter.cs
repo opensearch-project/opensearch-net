@@ -8,7 +8,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using OpenSearch.Net;
 using OpenSearch.Net.Utf8Json;
@@ -215,12 +214,7 @@ namespace OpenSearch.Client
                 return new ValueAggregate { Value = value, ValueAsString = valueAsString, Meta = meta };
             }
 
-            // Encoding.UTF8 here is the .NET standard-library UTF-8 encoder (unrelated to the Utf8Json engine). The
-            // LazyDocument + IJsonFormatterResolver, however, are the existing high-level model's API: ScriptedMetricAggregate
-            // holds a LazyDocument that defers deserialization and needs a formatter resolver. That resolver is still a
-            // Utf8Json one; decoupling the LazyDocument model type from Utf8Json is a follow-up (see
-            // dev-docs/system-text-json-migration.md).
-            var bytes = Encoding.UTF8.GetBytes(valueElement.GetRawText());
+            var bytes = valueElement.GetRawUtf8Bytes();
             var doc = new LazyDocument(bytes, Resolver);
             return new ScriptedMetricAggregate(doc) { Meta = meta };
         }
@@ -462,7 +456,7 @@ namespace OpenSearch.Client
                             if (p.Value.ValueKind == JsonValueKind.Array)
                             {
                                 foreach (var hit in p.Value.EnumerateArray())
-                                    topHits.Add(new LazyDocument(Encoding.UTF8.GetBytes(hit.GetRawText()), Resolver));
+                                    topHits.Add(new LazyDocument(hit.GetRawUtf8Bytes(), Resolver));
                             }
                             break;
                     }
@@ -795,7 +789,7 @@ namespace OpenSearch.Client
 
         private T DeserializeLegacy<T>(JsonElement element)
         {
-            var bytes = Encoding.UTF8.GetBytes(element.GetRawText());
+            var bytes = element.GetRawUtf8Bytes();
             var reader = new JsonReader(bytes);
             return Resolver.GetFormatter<T>().Deserialize(ref reader, Resolver);
         }

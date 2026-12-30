@@ -74,7 +74,7 @@ namespace Tests.OpenSearch.Client.Serialization
         {
             // A non-number/non-null "value" is captured as a scripted-metric lazy document.
             var agg = Deserialize(@"{""value"":{""transactions"":123}}");
-            agg.Should().BeOfType<ScriptedMetricAggregate>();
+            agg.Should().BeOfType<ScriptedMetricAggregate>().Which.Value<Dictionary<string, int>>()["transactions"].Should().Be(123);
         }
 
         [U]
@@ -199,6 +199,7 @@ namespace Tests.OpenSearch.Client.Serialization
             topHits.MaxScore.Should().Be(1.5);
             topHits.Total.Should().NotBeNull();
             topHits.Total.Value.Should().Be(10);
+            topHits.Documents<Dictionary<string, string>>().Single()["name"].Should().Be("x");
         }
 
         [U]

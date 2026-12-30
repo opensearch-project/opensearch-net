@@ -6,7 +6,6 @@
 */
 
 using System;
-using System.Text;
 using System.Text.Json;
 using OpenSearch.Net.Utf8Json; // IJsonFormatterResolver (reused for source serializer parity)
 
@@ -19,7 +18,7 @@ namespace OpenSearch.Client
     /// arbitrary type (via the connection's source/request-response serializer). The crux is raw-JSON fidelity:
     /// <list type="bullet">
     /// <item><description>On <b>read</b> the whole value is buffered and its raw JSON text is captured into
-    /// <see cref="LazyDocument.Bytes"/> (via <see cref="JsonElement.GetRawText"/>), exactly as the legacy formatter
+    /// <see cref="LazyDocument.Bytes"/>, exactly as the legacy formatter
     /// copied the raw byte segment. <see cref="Utf8JsonReader"/> is forward-only, so we buffer into a
     /// <see cref="JsonDocument"/>.</description></item>
     /// <item><description>On <b>write</b> the captured value is re-emitted <i>unindented</i> — the legacy formatter's
@@ -46,7 +45,7 @@ namespace OpenSearch.Client
                 return null;
 
             using var doc = JsonDocument.ParseValue(ref reader);
-            var bytes = Encoding.UTF8.GetBytes(doc.RootElement.GetRawText());
+            var bytes = doc.RootElement.GetRawUtf8Bytes();
             return new LazyDocument(bytes, Resolver);
         }
 
@@ -85,7 +84,7 @@ namespace OpenSearch.Client
                 return null;
 
             using var doc = JsonDocument.ParseValue(ref reader);
-            var bytes = Encoding.UTF8.GetBytes(doc.RootElement.GetRawText());
+            var bytes = doc.RootElement.GetRawUtf8Bytes();
             return new LazyDocument(bytes, Resolver);
         }
 

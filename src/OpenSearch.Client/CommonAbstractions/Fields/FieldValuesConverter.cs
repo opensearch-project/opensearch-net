@@ -7,7 +7,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 using OpenSearch.Net.Utf8Json; // IJsonFormatterResolver (reused for source serializer parity)
 
@@ -54,7 +53,7 @@ namespace OpenSearch.Client
                 reader.Read();
 
                 using var doc = JsonDocument.ParseValue(ref reader);
-                var bytes = Encoding.UTF8.GetBytes(doc.RootElement.GetRawText());
+                var bytes = doc.RootElement.GetRawUtf8Bytes();
                 fields[propertyName] = new LazyDocument(bytes, Resolver);
             }
 

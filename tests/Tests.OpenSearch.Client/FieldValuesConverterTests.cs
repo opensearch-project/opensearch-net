@@ -55,7 +55,7 @@ namespace Tests.OpenSearch.Client.Serialization
         [U]
         public void Roundtrip_EmitsRawValues()
         {
-            var json = @"{""name"":[""foo""],""age"":[42]}";
+            var json = """{"name":[ "café", "caf\u00e9" ],"age":[4.20e1],"missing":null}""";
             JsonSerializer.Serialize(Deserialize(json), Options()).Should().Be(json);
         }
 
