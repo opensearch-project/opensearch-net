@@ -4,7 +4,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased]
 ### ⚠️ Breaking Changes ⚠️
 ### Changed
-- Stream response bodies directly into both System.Text.Json serializers. ([#1148](https://github.com/opensearch-project/opensearch-net/pull/1148))
+- Stream response bodies directly into both System.Text.Json serializers. Both now accept a leading UTF-8 byte order mark (BOM) before a JSON value. ([#1148](https://github.com/opensearch-project/opensearch-net/pull/1148))
 - Migrated the repository solution from `OpenSearch.sln` to `OpenSearch.slnx` ([#1137](https://github.com/opensearch-project/opensearch-net/pull/1137))
 - Reduced typed search response allocations by deserializing document sources directly with the built-in System.Text.Json serializer. With System.Text.Json 10 or later, lazy documents, fields, and aggregations also avoid intermediate JSON strings. ([#1152](https://github.com/opensearch-project/opensearch-net/pull/1152))
 - Replaced the `Dependabot PR actions` workflow, which failed on every Dependabot PR, with `.github/changelog-dependencies.py`, which adds the `### Dependencies` entries from git history when a release is prepared ([#1153](https://github.com/opensearch-project/opensearch-net/pull/1153))
