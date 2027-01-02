@@ -26,7 +26,7 @@
     <PackageVersion Include="Fake.IO.FileSystem" Version="6.2.0" />
     <PackageVersion Include="Fake.IO.Zip" Version="6.2.0" />
     <PackageVersion Include="Fake.Tools.Git" Version="6.2.0" />
-    <PackageVersion Include="FluentAssertions" Version="8.11.0" />
+    <PackageVersion Include="FluentAssertions" Version="8.12.1" />
     <PackageVersion Include="FSharp.Core" Version="11.0.101" />
     <PackageVersion Include="FSharp.Data" Version="8.2.1" />
     <PackageVersion Include="Glob" Version="1.1.9" />
