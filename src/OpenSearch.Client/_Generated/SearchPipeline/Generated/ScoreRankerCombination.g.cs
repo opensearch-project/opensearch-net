@@ -31,6 +31,9 @@ namespace OpenSearch.Client
     [ReadAs(typeof(ScoreRankerCombination))]
     public interface IScoreRankerCombination
     {
+        [DataMember(Name = "parameters")]
+        IScoreCombinationParameters Parameters { get; set; }
+
         [DataMember(Name = "rank_constant")]
         int? RankConstant { get; set; }
 
@@ -40,6 +43,7 @@ namespace OpenSearch.Client
 
     public class ScoreRankerCombination : IScoreRankerCombination
     {
+        public IScoreCombinationParameters Parameters { get; set; }
         public int? RankConstant { get; set; }
         public ScoreRankerCombinationTechnique? Technique { get; set; }
     }
@@ -48,8 +52,13 @@ namespace OpenSearch.Client
         : DescriptorBase<ScoreRankerCombinationDescriptor, IScoreRankerCombination>,
             IScoreRankerCombination
     {
+        IScoreCombinationParameters IScoreRankerCombination.Parameters { get; set; }
         int? IScoreRankerCombination.RankConstant { get; set; }
         ScoreRankerCombinationTechnique? IScoreRankerCombination.Technique { get; set; }
+
+        public ScoreRankerCombinationDescriptor Parameters(
+            IScoreCombinationParameters parameters
+        ) => Assign(parameters, (a, v) => a.Parameters = v);
 
         public ScoreRankerCombinationDescriptor RankConstant(int? rankConstant) =>
             Assign(rankConstant, (a, v) => a.RankConstant = v);
